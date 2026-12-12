@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460">
+  <rect width="1120" height="460" fill="#f3f1e9"/>
+  <rect x="12" y="12" width="1096" height="436" fill="none" stroke="#0a0d0f" stroke-width="2"/>
+  <!-- Header -->
+  <rect x="12" y="12" width="1096" height="46" fill="#0a0d0f"/>
+  <text x="32" y="40" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#c5ff55">01 / ROOFLINE TRANSCENDENCE — WHY 195.8 TOK/S BEATS THE 169.1 TOK/S M=1 WALL</text>
+
+  <!-- Left panel: M=1 single token -->
+  <g transform="translate(36, 82)">
+    <rect x="0" y="0" width="496" height="338" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="496" height="34" fill="#e9e5da"/>
+    <text x="16" y="22" font-family="Space Mono, monospace" font-size="12.5" font-weight="700" fill="#0a0d0f">M=1 AUTOREGRESSIVE (1 TOKEN / PASS)</text>
+
+    <text x="18" y="62" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#0a0d0f">每吐 1 个 token，48 次循环访问必须从 DRAM 搬 5.18 GB</text>
+
+    <!-- Stacked byte bar -->
+    <g transform="translate(18, 82)">
+      <rect x="0" y="0" width="246" height="34" fill="#0a0d0f"/>
+      <text x="123" y="22" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#f3f1e9">Dense BF16 · 2.78 GB</text>
+      <rect x="246" y="0" width="162" height="34" fill="#4f46e5"/>
+      <text x="327" y="22" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#ffffff">MoE · 1.84 GB</text>
+      <rect x="408" y="0" width="36" height="34" fill="#0f766e"/>
+      <rect x="444" y="0" width="16" height="34" fill="#ff795e"/>
+    </g>
+    <text x="18" y="136" font-family="Space Mono, monospace" font-size="11.5" fill="#5e635f">Q6 Screen 0.39 GB + 40×SWA KV 0.17 GB → Total = 5.18 GB/tok</text>
+
+    <!-- Math box -->
+    <rect x="18" y="158" width="460" height="96" fill="#f3f1e9" stroke="#0a0d0f" stroke-width="1"/>
+    <text x="32" y="184" font-family="Space Mono, monospace" font-size="13" font-weight="700" fill="#0a0d0f">OI(M=1) = 9.82 GFLOPs / 5.18 GB = 1.90 FLOPs/Byte</text>
+    <text x="32" y="210" font-family="Space Mono, monospace" font-size="13" font-weight="700" fill="#ff795e">Hard 100% STREAM Limit = 5.18 GB / 876 GB/s = 5.91 ms</text>
+    <text x="32" y="236" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#0a0d0f">物理上限 = 169.1 tok/s  (实测 MTP-OFF = 84.5 tok/s)</text>
+
+    <text x="18" y="286" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#444">哪怕 GPU 零开销吃满 100% 876 GB/s 带宽，单 token 解码也</text>
+    <text x="18" y="308" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" font-weight="700" fill="#0a0d0f">永远不可能跨过 169.1 tok/s 这道物理墙。</text>
+  </g>
+
+  <!-- Arrow -->
+  <g transform="translate(542, 230)">
+    <line x1="0" y1="20" x2="36" y2="20" stroke="#0a0d0f" stroke-width="3"/>
+    <polygon points="36,12 50,20 36,28" fill="#0a0d0f"/>
+    <text x="24" y="6" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#0a0d0f">2.7× OI</text>
+  </g>
+
+  <!-- Right panel: L=8 MTP + slot_m4 dedup -->
+  <g transform="translate(600, 82)">
+    <rect x="0" y="0" width="484" height="338" fill="#0a0d0f" stroke="#0a0d0f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="484" height="34" fill="#c5ff55"/>
+    <text x="16" y="22" font-family="Space Mono, monospace" font-size="12.5" font-weight="700" fill="#0a0d0f">L=8 SPECULATIVE VERIFY + slot_m4 DEDUP</text>
+
+    <text x="18" y="62" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="14" font-weight="700" fill="#f3f1e9">1 次验证摊薄 8 行：固定权重读 1 次，重复专家去重 19.3%</text>
+
+    <!-- Dedup visual bars -->
+    <g transform="translate(18, 82)">
+      <text x="0" y="12" font-family="Space Mono, monospace" font-size="11" fill="#9ca39f">Naive 8×8 = 64 experts → 18.05 GB/cycle</text>
+      <rect x="0" y="20" width="448" height="18" fill="#3a4044"/>
+      <text x="0" y="56" font-family="Space Mono, monospace" font-size="11" fill="#c5ff55">slot_m4 U(8) = 51.6 unique experts → 15.21 GB (-2.84 GB)</text>
+      <rect x="0" y="64" width="378" height="22" fill="#c5ff55"/>
+      <rect x="378" y="64" width="70" height="22" fill="none" stroke="#ff795e" stroke-width="1.5" stroke-dasharray="4,3"/>
+      <text x="189" y="80" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#0a0d0f">808–839 GB/s (92–96% STREAM PEAK!)</text>
+    </g>
+
+    <!-- Math box -->
+    <rect x="18" y="182" width="448" height="92" fill="#151a1d" stroke="rgba(197,255,85,0.45)" stroke-width="1"/>
+    <text x="32" y="208" font-family="Space Mono, monospace" font-size="12.5" font-weight="700" fill="#78d8ff">OI(L=8) = 8 × 9.82 / 15.21 = 5.14 FLOPs/Byte (2.7×)</text>
+    <text x="32" y="234" font-family="Space Mono, monospace" font-size="12.5" font-weight="700" fill="#f3f1e9">每周期接受 3.0–5.3 tok · 周期中位 15.9–19.9 ms</text>
+    <text x="32" y="260" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#c5ff55">实测无损 = 195.8 tok/s (+15.8% 超越 M=1 物理墙!)</text>
+
+    <text x="18" y="302" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#d0d4cf">加上 #pragma clang fp contract(off) 锁死累加顺序，</text>
+    <text x="18" y="322" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" font-weight="700" fill="#c5ff55">4/4 OpenCode 长代码题 FNV-1a 哈希逐比特一致。</text>
+  </g>
+</svg>

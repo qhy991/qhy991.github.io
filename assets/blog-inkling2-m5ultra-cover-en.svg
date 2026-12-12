@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675">
+  <rect width="1200" height="675" fill="#0a0d0f"/>
+  <!-- Swiss grid lines -->
+  <g stroke="rgba(243,241,233,0.08)" stroke-width="1">
+    <line x1="60" y1="0" x2="60" y2="675"/><line x1="420" y1="0" x2="420" y2="675"/>
+    <line x1="780" y1="0" x2="780" y2="675"/><line x1="1140" y1="0" x2="1140" y2="675"/>
+    <line x1="0" y1="90" x2="1200" y2="90"/><line x1="0" y1="540" x2="1200" y2="540"/>
+  </g>
+  <!-- Top metadata bar -->
+  <text x="60" y="56" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#c5ff55" letter-spacing="2">SYSTEMS NOTE · APPLE M5 ULTRA · METAL 4 · APXINF</text>
+  <text x="1140" y="56" text-anchor="end" font-family="Space Mono, monospace" font-size="14" fill="#9ca39f">26.4B LOOPED MOE · 19.6 GB RAM</text>
+  <!-- Main headline -->
+  <text x="60" y="168" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="52" font-weight="700" fill="#f3f1e9">Beat the physical bandwidth ceiling.</text>
+  <text x="60" y="226" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="30" font-weight="500" fill="#9ca39f">How Inkling-2-Mini drives lossless inference to 195.8 tok/s in 19.6 GB</text>
+
+  <!-- Right-side Hero Bar Visual: Breaking the 169.1 tok/s M=1 Wall -->
+  <g transform="translate(60, 272)">
+    <!-- Box -->
+    <rect x="0" y="0" width="1080" height="240" fill="#12171a" stroke="rgba(243,241,233,0.22)" stroke-width="1.5"/>
+    <!-- Vertical physical ceiling line at x = 610 (169.1 tok/s) -->
+    <line x1="632" y1="18" x2="632" y2="222" stroke="#ff795e" stroke-width="2" stroke-dasharray="6,5"/>
+    <rect x="642" y="16" width="276" height="24" fill="#ff795e"/>
+    <text x="652" y="32" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">M=1 100% DRAM CEILING · 169.1 tok/s</text>
+
+    <!-- Row 1: oMLX -->
+    <text x="22" y="64" font-family="Space Mono, monospace" font-size="13" font-weight="700" fill="#9ca39f">oMLX 0.8.2 (4K–16K)</text>
+    <rect x="275" y="47" width="145" height="24" fill="#ff795e" opacity="0.85"/>
+    <text x="430" y="64" font-family="Space Mono, monospace" font-size="13.5" font-weight="700" fill="#ff795e">68.9 tok/s</text>
+
+    <!-- Row 2: APXInf M=1 -->
+    <text x="22" y="106" font-family="Space Mono, monospace" font-size="13" font-weight="700" fill="#9ca39f">APXInf MTP-OFF (M=1)</text>
+    <rect x="275" y="89" width="178" height="24" fill="#5e686d"/>
+    <text x="463" y="106" font-family="Space Mono, monospace" font-size="13.5" font-weight="700" fill="#cfd6d2">84.5 tok/s</text>
+
+    <!-- Row 3: APXInf Lossless Default -->
+    <text x="22" y="150" font-family="Space Mono, monospace" font-size="13.5" font-weight="700" fill="#c5ff55">APXInf Lossless BF16</text>
+    <rect x="275" y="132" width="414" height="26" fill="#c5ff55"/>
+    <text x="700" y="150" font-family="Space Mono, monospace" font-size="15" font-weight="700" fill="#c5ff55">195.8 tok/s · 4/4 BIT-EXACT</text>
+
+    <!-- Row 4: Opt-in Dense Q8 + Ragged Batching -->
+    <text x="22" y="194" font-family="Space Mono, monospace" font-size="13.5" font-weight="700" fill="#78d8ff">Dense Q8 / Batch B=4–8</text>
+    <rect x="275" y="176" width="432" height="26" fill="#78d8ff"/>
+    <rect x="707" y="176" width="151" height="26" fill="rgba(120,216,255,0.28)" stroke="#78d8ff" stroke-width="1.5" stroke-dasharray="4,3"/>
+    <text x="870" y="194" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#78d8ff">204.3 / 276 tok/s</text>
+  </g>
+
+  <!-- Bottom 4 KPI pills -->
+  <g transform="translate(60, 562)" font-family="Space Mono, monospace">
+    <rect x="0" y="0" width="252" height="72" fill="#151a1d" stroke="rgba(243,241,233,0.2)"/>
+    <text x="16" y="30" font-size="24" font-weight="700" fill="#c5ff55">195.8 tok/s</text>
+    <text x="16" y="54" font-size="11.5" fill="#9ca39f">LOSSLESS BF16 · +15.8% OVER M=1</text>
+
+    <rect x="276" y="0" width="252" height="72" fill="#151a1d" stroke="rgba(243,241,233,0.2)"/>
+    <text x="292" y="30" font-size="24" font-weight="700" fill="#78d8ff">19.6 GB</text>
+    <text x="292" y="54" font-size="11.5" fill="#9ca39f">PEAK RSS · FITS 48 GB MAC</text>
+
+    <rect x="552" y="0" width="252" height="72" fill="#151a1d" stroke="rgba(243,241,233,0.2)"/>
+    <text x="568" y="30" font-size="24" font-weight="700" fill="#c5ff55">31.9 GB</text>
+    <text x="568" y="54" font-size="11.5" fill="#9ca39f">320K RING-KV+Q8 · 0 SWAP</text>
+
+    <rect x="828" y="0" width="252" height="72" fill="#151a1d" stroke="rgba(243,241,233,0.2)"/>
+    <text x="844" y="30" font-size="24" font-weight="700" fill="#ff795e">-608 MB</text>
+    <text x="844" y="54" font-size="11.5" fill="#9ca39f">SHARED Q6 SCREEN + DRAFT</text>
+  </g>
+</svg>

@@ -8,22 +8,23 @@ reading_time: 14
 excerpt: "在 Apple M5 Ultra 上把 Qwen4-35B-A3B-FP8 从 56 tok/s 推到 127.5 tok/s（384/384 比特一致）和 214.4 tok/s（4-bit）。四场真实破案：假 CPU 瓶颈、隐形二次同步、柯西-施瓦茨无损词表筛选，以及把三条独立配置钉死在同一条直线上的 2.56 ms 启动墙。"
 cover_image: /assets/blog-qwen4-m5ultra-cover.svg
 lang: zh
+translation: /2026/12/12/qwen4-35b-apple-m5-ultra-en/
 math: true
 ---
 
 35B 参数、40 层混合架构（30 层线性注意力 Gated-Delta-Net + 10 层块稀疏全注意力 QSA）、81 个四路 Hyper-Connection 残差节点、256 个路由专家每步激活 8 个，外加一张 24.8 万词表、单张 BF16 就占 1.02 GB 的 `lm_head`。
 
-把这样一头结构怪兽搬到一台单机 Apple M5 Ultra（80 核 Metal 4 GPU、96 GB 统一内存）上，单并发（`batch=1`）最快能跑多快？
+把这样一头结构怪兽搬到单机 Apple M5 Ultra（80 核 Metal 4 GPU、96 GB 统一内存）上，单并发（`batch=1`）最快能跑多快？
 
-答案是：**不改一个比特输出**（1K / 4K / 16K 三个上下文窗口自由生成 384/384 逐 token 严格一致），**127.5 tok/s**（7.84 ms/tok，比原生参考实现快 2.27×，比 oMLX 0.8.2 快 1.73×）；切到可选的 4-bit 预设 `q4_ultra`，**214.4 tok/s**（4.67 ms/tok，比原生参考快 3.81×，比 oMLX 快 2.90×），峰值内存还少吃 20 GB。
+答案是：**不改一个比特输出**（1K / 4K / 16K 三个上下文窗口自由生成 384/384 逐 token 严格一致），**127.5 tok/s**（7.84 ms/tok，比原生参考实现快 2.27×，比 oMLX 0.8.2 快 1.73×）；切到可选的 4-bit 预设 `q4_ultra`，**214.4 tok/s**（4.67 ms/tok，比原生参考快 3.81×，比 oMLX 快 2.90×），峰值内存还省下 20 GB。
 
-下面这个交互实验直接用这台 M5 Ultra 的真实逐 token 时间戳录制。点一下**「按真实时间 1× 开跑」**，看四条配置回答同一个问题时的实时吐字速度；也可以切到后两个标签页，自己拖滑块玩一把 Roofline 启动墙和词表位宽悬崖。
+下面这个交互实验里，token 文本是这台 M5 Ultra 上的真实贪心输出，到达时刻按各自实测的 TPOT 重建（第 $i$ 个 token 落在首 token 时刻加上 $i \times \mathrm{TPOT}$）。点一下**「按真实时间 1× 开跑」**，看四条配置回答同一个问题时的相对节奏；也可以切到后两个标签页，拖滑块玩一把 Roofline 启动墙和词表位宽悬崖。
 
 <figure class="interactive-demo-figure" style="margin: 2.2em 0;">
   <div style="border: 1.5px solid #0a0d0f; background: #0a0d0f; overflow: hidden;">
     <iframe src="/assets/html/qwen4-m5ultra-demo.html" title="Qwen4-35B Apple M5 Ultra 真实速度赛跑与 Roofline 交互实验" style="display: block; width: 100%; height: 640px; border: 0;" loading="lazy"></iframe>
   </div>
-  <figcaption>所有 APXInf 轨迹均在空闲 Apple M5 Ultra（macOS，MLX 0.32.4，0 swap，热压力 0）上以统一发布分支实测录制；oMLX 0.8.2 按同硬件同权重实测的 13.54 ms/tok（73.8 tok/s）节奏播放相同无损输出以便同屏直觉对照。</figcaption>
+  <figcaption>四条轨迹的 token 文本都是空闲 Apple M5 Ultra（macOS，MLX 0.32.4，0 swap，热压力 0）上的真实贪心输出，到达时刻按各自实测的 TPOT 重建，所以同屏比的是每个 token 的节奏，不是逐 token 的真实到达时刻。oMLX 0.8.2 没有录制流，只按同硬件同权重实测的 13.54 ms/tok（73.8 tok/s）播放相同的无损输出，便于同屏直觉对照。</figcaption>
 </figure>
 
 <div class="metric-strip">
@@ -33,13 +34,13 @@ math: true
   <div><strong>2.56 ms</strong><span>fixed launch wall</span></div>
 </div>
 
-这篇笔记不想写成"表 1 到表 8"的实验报告。把一个复杂模型从 17.77 ms 压到 7.84 ms 和 4.67 ms 的过程里，真正值钱的其实是**四次直觉被打脸的瞬间**——每一次都是 profiler 表面指着东边，做完对照实验才发现病根在西边。
+这篇笔记不想写成"表 1 到表 8"的实验报告。把复杂模型从 17.77 ms 压到 7.84 ms 和 4.67 ms 的过程中，真正值钱的是**四次直觉被打脸的瞬间**——每一次 profiler 都指着东边，做完对照实验才发现病根在西边。
 
 ---
 
 ## 第一案：消失的 4.1 ms —— 为什么删掉"最慢的 CPU 调用"，GPU 反而慢了 1 ms？
 
-当无损解码已经压到 8.1 ms、4-bit 压到 5.0 ms 之后，我们在 Rust 侧对单步 `step()` 里的每一段都打了高精度计时。打出来的结果让人瞬间兴奋起来：
+当无损解码已经压到 8.1 ms、4-bit 压到 5.0 ms 之后，我们在 Rust 侧对单步 `step()` 里的每一段都打了高精度计时。结果让人瞬间兴奋：
 
 ```text
 Default-Lossless (total 8,099 µs):
@@ -49,16 +50,16 @@ Default-Lossless (total 8,099 µs):
   scalar_read (读出 token ID)          :    51 µs
 ```
 
-看到 `18 × async_eval() = 4.07 ms`，任何工程师的第一反应都会一模一样：每 3 层 flush 一次 `async_eval` 太勤了，CPU 提交 Metal Command Buffer 把一半时间全浪费在驱动开销上了！把这 18 次中途 flush 全删掉，整步只留结尾一次 `eval`，岂不是立省 2–3 ms？
+看到 `18 × async_eval() = 4.07 ms`，任何工程师的第一反应都会一样：每 3 层 flush 一次 `async_eval` 太勤了，CPU 提交 Metal Command Buffer 把一半时间全浪费在驱动开销上了！把这 18 次中途 flush 全删掉，整步只留结尾一次 `eval`，岂不是立省 2–3 ms？
 
-我们照做了（`w0_e0_single`，0 次中途 `async_eval`）。实测数字泼了一盆冷水：
+我们照做了（`w0_e0_single`，0 次中途 `async_eval`），实测数字泼了一盆冷水：
 
 - **Default-Lossless**：从 **8.08 ms → 8.80 ms**，反而慢了 **+0.72 ms**；
 - **`q4_ultra`**：从 **4.96 ms → 6.00 ms**，直接暴慢 **+1.05 ms**！
 
-为什么删掉一个"耗时 4.1 ms"的调用，端到端时间反而多出整整 1 ms？
+为什么删掉一个"耗时 4.1 ms"的调用，端到端反而多出整整 1 ms？
 
-真相藏在另一组对照数字里。把**完全相同的 18 次 `async_eval` 代码**跑在 `q4_ultra` 上——CPU 侧一模一样的 40 层循环、一模一样的算子数量、一模一样的 18 次调用——结果 `async_eval` 耗时自己从 **4.07 ms 掉到了 2.26 ms**！
+真相藏在另一组对照里。把**完全相同的 18 次 `async_eval` 代码**跑在 `q4_ultra` 上——CPU 侧一模一样的 40 层循环、算子数量、18 次调用——`async_eval` 耗时却从 **4.07 ms 掉到 2.26 ms**！
 
 CPU 代码一行没改，它凭什么随权重变轻就少花 1.8 ms？因为这 4.07 ms 根本不是 CPU 开销，而是 **MLX 有界在途队列（in-flight queue）的 GPU 反压（backpressure）**。
 
@@ -81,9 +82,9 @@ CPU 代码一行没改，它凭什么随权重变轻就少花 1.8 ms？因为这
 scalar_read : 51.4 µs
 ```
 
-51 微秒听着很小，但请停下来想一秒：这台机器是**统一内存**，上一行 `eval_step_with_gdn_state()` 已经刚把 GPU 同步完了，下一个 token ID 就安静地躺在共享内存里。从内存读一个 4 字节整数需要 51,400 纳秒？L3 cache miss 才 20 纳秒，这里凭空多出了 **2,500 倍**的时间！
+51 微秒听着很小，但停下来想一秒：这台机器是**统一内存**，上一行 `eval_step_with_gdn_state()` 刚把 GPU 同步完了，下一个 token ID 就安静地躺在共享内存里。从内存读一个 4 字节整数需要 51,400 纳秒？L3 cache miss 才 20 纳秒，这里凭空多出了 **2,500 倍**的时间！
 
-顺着调用链翻进 `crates/apxinf-mlx/src/array.rs`，罪魁祸首当场现形：
+顺着调用链翻进 `crates/apxinf-mlx/src/array.rs`，罪魁祸首现形：
 
 ```rust
 // 原版：每生成一个 token 结尾，都在主同步之后悄悄再发一轮 GPU 往返
@@ -102,7 +103,7 @@ pub fn to_i32_scalar(&self) -> Result<i32> {
 1. 给 `Stream` 增加 `eval_nosync()`，直接把已就绪的 `u32`/`i32` 标量节点连同主计算图一起 `mx::eval`（MLX 内部会等待所需数组就绪，不再多插一次冗余同步）；
 2. 新增 `to_i32_scalar_ready()` / `to_u32_scalar_ready()`，直接从已物化的统一内存指针读这 4 个字节。
 
-改完之后，`scalar_read` 从 **51.4 µs 直接跌到 0.96 µs**，无损线和 4-bit 线每个 token 白捡 **0.07–0.10 ms**，且 100% 比特一致。
+改完之后，`scalar_read` 从 **51.4 µs 直接跌到 0.96 µs**，无损线和 4-bit 线每个 token 白捡 **0.08–0.10 ms**，且 100% 比特一致。
 
 ---
 
@@ -110,7 +111,7 @@ pub fn to_i32_scalar(&self) -> Result<i32> {
 
 Qwen4 有一个让端侧推理很头疼的设计：**248,320 词表，而且词表头不与输入 embedding 共享权重**。单是最后一步的 `lm_head` 矩阵乘法（$248{,}320 \times 2048$，BF16）就要搬运 **1.017 GB** 权重——几乎占掉整个 35B 模型单步活跃流量的五分之一。
 
-在默认无损线上，我们不能直接把它量化成 Q4 敷衍过去，因为默认线有一条铁律：**1K / 4K / 16K 自由生成 384/384 逐 token 比特一致**。哪怕 1000 步里只有 1 个 token 因为量化误差翻车，自回归滚雪球下去后面全变了。
+在默认无损线上，不能直接把它量化成 Q4 敷衍过去——默认线有一条铁律：**1K / 4K / 16K 自由生成 384/384 逐 token 比特一致**。1000 步里只要有 1 个 token 因量化误差翻车，自回归滚雪球下去后面全变了。
 
 那能不能**只搬运量化权重，却在数学上证明 argmax 100% 等于全精度 BF16**？
 
@@ -136,7 +137,7 @@ $$|\hat{y}_i - y_i| \le \sum_{g=1}^{2048/G} \|w_{i,g} - \hat{w}_{i,g}\|_2 \cdot 
   <figcaption>所有点都保证 384/384 比特一致（因为一旦幸存者超限就回退全量 BF16）。Q6/g64 L2 正好踩在悬崖边缘的唯一全局最优点：再少 1 bit 到 Q5，回退率立刻飙升到 13.8%–25.9%，端到端反而比 Q8 更慢。</figcaption>
 </figure>
 
-这组扫描结果非常漂亮，像一道清晰的相变曲线：
+这组扫描结果像一道清晰的相变曲线：
 
 | 筛选配置 | 词表常驻/搬运体积 | 端到端 1K TPOT | 回退次数（回退率） | 384 步比特一致 |
 |---|---:|---:|---:|---:|

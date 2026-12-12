@@ -42,10 +42,14 @@
             </div>
 
             <div class="notes-divider"></div>
-            <div class="page-title-row" data-reveal><div><p class="section-index">FEATURED NOTE</p><h2>Latest from<br>the workbench.</h2></div><p>Practical writing focused on the path from a readable baseline to an implementation that respects real hardware.</p></div>
+            <div class="page-title-row" data-reveal><div><p class="section-index">FEATURED NOTES</p><h2>Latest from<br>the workbench.</h2></div><p>Practical writing focused on the path from a readable baseline to an implementation that respects real hardware.</p></div>
             <article class="featured-post" data-reveal>
                 <div class="featured-image"><img src="assets/blog-qwen4-m5ultra-cover.svg" alt="Qwen4-35B-A3B-FP8 on Apple M5 Ultra: 127.5 tok/s lossless and 214.4 tok/s quantized" width="1200" height="675"></div>
-                <div class="featured-copy"><div><p class="section-index">DEC 12, 2026 · 14 MIN READ · INTERACTIVE DEMO</p><h2>把 35B 混合 MoE 压到 214 tok/s：一台 Mac 上的四场系统破案</h2><p>在 Apple M5 Ultra 上把 Qwen4-35B-A3B-FP8 推到 127.5 tok/s（384/384 比特一致）和 214.4 tok/s（4-bit）：附真实录制 1× 速度赛跑、柯西-施瓦茨无损词表筛选，与 R²=0.99999 的 2.56 ms 启动墙。</p></div><a class="text-link" href="/2026/12/12/qwen4-35b-apple-m5-ultra/">Read the note <span aria-hidden="true">↗</span></a></div>
+                <div class="featured-copy"><div><p class="section-index">DEC 12, 2026 · 14 MIN READ · INTERACTIVE DEMO</p><h2>把 35B 混合 MoE 压到 214 tok/s：一台 Mac 上的四场系统破案</h2><p>在 Apple M5 Ultra 上把 Qwen4-35B-A3B-FP8 推到 127.5 tok/s（384/384 比特一致）和 214.4 tok/s（4-bit）：附 1× 实时节奏回放、柯西-施瓦茨无损词表筛选，与 R²=0.99999 的 2.56 ms 启动墙。</p></div><div class="featured-actions"><a class="text-link" href="/2026/12/12/qwen4-35b-apple-m5-ultra/">阅读中文版 <span aria-hidden="true">↗</span></a><a class="text-link" href="/2026/12/12/qwen4-35b-apple-m5-ultra-en/">Read in English <span aria-hidden="true">↗</span></a></div></div>
+            </article>
+            <article class="featured-post" data-reveal>
+                <div class="featured-image"><img src="assets/blog-inkling2-m5ultra-cover.svg" alt="Inkling-2-Mini on Apple M5 Ultra: 195.8 tok/s lossless BF16 in 19.6 GB" width="1200" height="675"></div>
+                <div class="featured-copy"><div><p class="section-index">DEC 12, 2026 · 13 MIN READ</p><h2>Inkling-2-Mini：如何在 19.6 GB 内存里打破 M5 Ultra 的单 token 带宽物理上限</h2><p>26.4B 循环 MoE 在 M=1 下的物理墙是 169.1 tok/s。用 L=8 投机验证加 slot_m4 去重把它推到 195.8 tok/s（4/4 比特一致），顺手拆掉跨模型搬运 Q6 筛选的陷阱、第 101 个字符的多轮缓存泄漏，以及 320K 上下文的内存悬崖。</p></div><div class="featured-actions"><a class="text-link" href="/2026/12/12/inkling2-26b-breaking-dram-roofline/">阅读中文版 <span aria-hidden="true">↗</span></a><a class="text-link" href="/2026/12/12/inkling2-26b-breaking-dram-roofline-en/">Read in English <span aria-hidden="true">↗</span></a></div></div>
             </article>
 
             <div class="post-grid">

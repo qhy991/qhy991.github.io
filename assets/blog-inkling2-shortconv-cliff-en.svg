@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 460" width="1120" height="460">
+  <rect width="1120" height="460" fill="#f3f1e9"/>
+  <rect x="12" y="12" width="1096" height="436" fill="none" stroke="#0a0d0f" stroke-width="2"/>
+  <rect x="12" y="12" width="1096" height="46" fill="#0a0d0f"/>
+  <text x="32" y="40" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#ff795e">03 / TWO PRODUCTION WALLS — CHARACTER 101 SHORTCONV LEAK &amp; 320K MEMORY CLIFF</text>
+
+  <!-- Left panel: ShortConv bug -->
+  <g transform="translate(34, 80)">
+    <rect x="0" y="0" width="510" height="342" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="510" height="34" fill="#0a0d0f"/>
+    <text x="16" y="22" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#ff795e">A · WHY MULTI-TURN CACHE FORKS AT CHARACTER 101</text>
+
+    <!-- Bad box -->
+    <rect x="16" y="50" width="478" height="118" fill="#fff5f3" stroke="#ff795e" stroke-width="1.5"/>
+    <text x="28" y="72" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#c93518">BUG: trims only KV, forgets 192 ShortConv (K=4) conv buffers</text>
+    <rect x="28" y="84" width="230" height="28" fill="#e9e5da" stroke="#0a0d0f"/>
+    <text x="143" y="102" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#0a0d0f">Shared Prefix [0 .. P-1]</text>
+    <rect x="262" y="84" width="220" height="28" fill="#ffd7cf" stroke="#c93518" stroke-dasharray="4,3"/>
+    <text x="372" y="102" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#c93518">Turn 1 Decode (discarded!)</text>
+    <text x="28" y="136" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="12.5" fill="#7a1d0d">192 Conv1D still at {P+D-3..P+D-1}, folding the discarded reply into Turn 2!</text>
+    <text x="28" y="156" font-family="Space Mono, monospace" font-size="10.5" font-weight="700" fill="#c93518">→ greedy decode silently diverges from the cold-start answer at char 101</text>
+
+    <!-- Good box -->
+    <rect x="16" y="184" width="478" height="140" fill="#0a0d0f" stroke="#0a0d0f"/>
+    <text x="28" y="208" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#c5ff55">FIX: atomic snapshot (KV + SWA + 48×4 ShortConv = only 3.83 MB!)</text>
+    <rect x="28" y="222" width="278" height="28" fill="#1e2922" stroke="#c5ff55"/>
+    <text x="167" y="240" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" fill="#c5ff55">Restore KV + Conv @ cp ≤ LCP</text>
+    <rect x="312" y="222" width="170" height="28" fill="#78d8ff"/>
+    <text x="397" y="240" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#0a0d0f">Turn 2 Tail (EXACT)</text>
+    <text x="28" y="276" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="12.5" fill="#e6e6e0">· 26K warm first-token 2.43 s → 0.28 s (8.79×), 242K → 211 ms (1395×)</text>
+    <text x="28" y="298" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="12.5" fill="#c5ff55">· multi-turn agentic coding end-to-end 117.6 s → 51.9 s (2.27×), zero drift</text>
+  </g>
+
+  <!-- Right panel: 320K memory cliff -->
+  <g transform="translate(572, 80)">
+    <rect x="0" y="0" width="514" height="342" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="514" height="34" fill="#0a0d0f"/>
+    <text x="16" y="22" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#78d8ff">B · 320K MEMORY CLIFF: 87 GB SWAP COLLAPSE → 31.9 GB IN 48 GB MAC</text>
+
+    <!-- Memory comparison bars at 320K -->
+    <g transform="translate(20, 56)">
+      <!-- 96 GB & 48 GB reference lines -->
+      <line x1="226" y1="6" x2="226" y2="212" stroke="#0f766e" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <text x="226" y="228" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#0f766e">48 GB Mac</text>
+      <line x1="452" y1="6" x2="452" y2="212" stroke="#c93518" stroke-width="1.5" stroke-dasharray="5,4"/>
+      <text x="452" y="228" text-anchor="middle" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#c93518">96 GB Mac</text>
+
+      <!-- Bar 1: Full KV -->
+      <text x="0" y="24" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#c93518">48-Visit Full KV (192 KiB/tok) @ 317K</text>
+      <rect x="0" y="32" width="410" height="28" fill="#ff795e"/>
+      <text x="10" y="51" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#0a0d0f">87.0 GB + 4.4 GB SWAP → 1.0 tok/s (547s TTFT)</text>
+
+      <!-- Bar 2: SWA Ring-KV BF16 -->
+      <text x="0" y="96" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">40-SWA Ring-KV + 8 Global BF16 (32 KiB/tok) @ 320K</text>
+      <rect x="0" y="104" width="168" height="28" fill="#0a0d0f"/>
+      <text x="178" y="123" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#0a0d0f">35.7 GB · 0 swap · 126.6 tok/s</text>
+
+      <!-- Bar 3: + Q8 Global KV -->
+      <text x="0" y="168" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#0f766e">+ Opt-In Symmetric Q8 Global KV (16 KiB/tok) @ 320K</text>
+      <rect x="0" y="176" width="150" height="28" fill="#c5ff55" stroke="#0a0d0f" stroke-width="1.5"/>
+      <text x="160" y="195" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#0f766e">31.9 GB · 100% token-exact!</text>
+    </g>
+
+    <rect x="20" y="294" width="474" height="34" fill="#f3f1e9" stroke="#0a0d0f"/>
+    <text x="32" y="316" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="11.5" font-weight="700" fill="#0a0d0f">48 GB Mac: 240K lossless as shipped; one line KV_QUANT=q8 → 320K, zero swap</text>
+  </g>
+</svg>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 430" width="1120" height="430">
+  <rect width="1120" height="430" fill="#f3f1e9"/>
+  <rect x="12" y="12" width="1096" height="406" fill="none" stroke="#0a0d0f" stroke-width="2"/>
+  <rect x="12" y="12" width="1096" height="46" fill="#0a0d0f"/>
+  <text x="32" y="40" font-family="Space Mono, monospace" font-size="14" font-weight="700" fill="#78d8ff">02 / CROSS-POLLINATION TRAP — WHY PORTING QWEN4'S Q6 SCREEN INITIALLY GOT SLOWER</text>
+
+  <!-- 3 columns: Baseline Q8 -> Naive Port Q6 (FAIL!) -> Hoisted xstats Q6 + Shared Draft (WIN!) -->
+  <g transform="translate(34, 80)">
+    <!-- Col 1: Baseline Q8 -->
+    <rect x="0" y="0" width="328" height="314" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+    <rect x="0" y="0" width="328" height="34" fill="#e9e5da"/>
+    <text x="14" y="22" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#0a0d0f">1 · ORIGINAL Q8/g64 SCREEN</text>
+    <text x="16" y="64" font-family="Space Mono, monospace" font-size="28" font-weight="700" fill="#0a0d0f">1.28 ms</text>
+    <text x="16" y="84" font-family="Space Mono, monospace" font-size="11.5" fill="#5e635f">L=8 screen latency · 492 MB</text>
+    <line x1="16" y1="100" x2="312" y2="100" stroke="rgba(10,13,15,0.15)"/>
+    <text x="16" y="126" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#222">· VerifyHeadScreen owns 492 MB</text>
+    <text x="16" y="150" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#222">· Draft LM-head keeps a separate 492 MB copy</text>
+    <text x="16" y="174" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#222">· Both occupy 984 MB VRAM total</text>
+    <text x="16" y="198" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#222">· Draft 7 steps take 2.50 ms</text>
+    <rect x="16" y="236" width="296" height="58" fill="#f3f1e9" stroke="#0a0d0f"/>
+    <text x="28" y="260" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">L=3: 0.69ms  L=6: 1.04ms</text>
+    <text x="28" y="280" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">L=8: 1.28ms  (Baseline)</text>
+
+    <!-- Col 2: Naive Port Q6 -->
+    <rect x="362" y="0" width="328" height="314" fill="#fff5f3" stroke="#ff795e" stroke-width="2"/>
+    <rect x="362" y="0" width="328" height="34" fill="#ff795e"/>
+    <text x="376" y="22" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#0a0d0f">2 · DIRECT QWEN4 Q6 PORT (SLOWER!)</text>
+    <text x="378" y="64" font-family="Space Mono, monospace" font-size="28" font-weight="700" fill="#c93518">1.63 ms</text>
+    <text x="378" y="84" font-family="Space Mono, monospace" font-size="11.5" fill="#c93518">+27% REGRESSION AT L=8!</text>
+    <line x1="378" y1="100" x2="674" y2="100" stroke="rgba(255,121,94,0.35)"/>
+    <text x="378" y="126" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#333">· Read traffic is indeed 100 MB lower (392 MB)</text>
+    <text x="378" y="150" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" font-weight="700" fill="#c93518">· But Qwen4 is R=1, Inkling-2 is R=8!</text>
+    <text x="378" y="174" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#333">· 201K-row inner loop redoes abs/sq/ for 8 rows</text>
+    <text x="378" y="196" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#333">  3×simd_shuffle + sqrt → compute-bound</text>
+    <rect x="378" y="236" width="296" height="58" fill="#ffe6e0" stroke="#ff795e"/>
+    <text x="390" y="260" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#9a250e">216 shuffles + 72 sqrts / row!</text>
+    <text x="390" y="280" font-family="Space Mono, monospace" font-size="11" font-weight="700" fill="#9a250e">R=1 bandwidth-bound ≠ R=8 bandwidth-bound</text>
+
+    <!-- Col 3: Hoisted xstats + Shared Draft -->
+    <rect x="724" y="0" width="328" height="314" fill="#0a0d0f" stroke="#0a0d0f" stroke-width="2"/>
+    <rect x="724" y="0" width="328" height="34" fill="#c5ff55"/>
+    <text x="738" y="22" font-family="Space Mono, monospace" font-size="12" font-weight="700" fill="#0a0d0f">3 · HOIST 1.1 KB xstats + ZERO-COPY SHARE</text>
+    <text x="740" y="64" font-family="Space Mono, monospace" font-size="28" font-weight="700" fill="#c5ff55">1.16 ms</text>
+    <text x="740" y="84" font-family="Space Mono, monospace" font-size="11.5" fill="#78d8ff">-9.4% VS Q8 · -608 MB RAM · 0 FB</text>
+    <line x1="740" y1="100" x2="1036" y2="100" stroke="rgba(243,241,233,0.2)"/>
+    <text x="740" y="126" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#f3f1e9">· 1 small pre-kernel computes xgsum/xgl2/xl1</text>
+    <text x="740" y="150" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#c5ff55">· 0 shuffle, 0 sqrt in the 201K loop</text>
+    <text x="740" y="174" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#f3f1e9">· Verify + Draft share Q6 weights (-608 MB)</text>
+    <text x="740" y="198" font-family="Instrument Sans, PingFang SC, sans-serif" font-size="13" fill="#78d8ff">· Draft fuses QKV/MLP → 2.28 ms (-66 kernels)</text>
+    <rect x="740" y="236" width="296" height="58" fill="#151a1d" stroke="#c5ff55"/>
+    <text x="752" y="260" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#c5ff55">L=3: 0.65ms  L=6: 0.93ms</text>
+    <text x="752" y="280" font-family="Space Mono, monospace" font-size="11.5" font-weight="700" fill="#c5ff55">L=8: 1.16ms · 4/4 BIT-EXACT</text>
+  </g>
+</svg>

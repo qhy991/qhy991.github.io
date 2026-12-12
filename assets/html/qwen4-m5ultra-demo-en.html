@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qwen4-35B on Apple M5 Ultra — Interactive Speed Race &amp; Roofline</title>
+<style>
+  :root {
+    --ink: #0a0d0f;
+    --ink2: #151a1d;
+    --paper: #f3f1e9;
+    --paper2: #e9e5da;
+    --line: rgba(10, 13, 15, 0.18);
+    --lime: #c5ff55;
+    --blue: #78d8ff;
+    --coral: #ff795e;
+    --muted: #5e635f;
+    --mono: "Space Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0; padding: 0; height: 100%;
+    background: var(--paper); color: var(--ink);
+    font-family: var(--sans); font-size: 13.5px; line-height: 1.45;
+  }
+  .app {
+    display: flex; flex-direction: column; height: 100%; min-height: 620px;
+  }
+  /* Header tabs */
+  .topbar {
+    display: flex; align-items: stretch; justify-content: space-between; flex-wrap: wrap;
+    background: var(--ink); color: var(--paper); border-bottom: 1.5px solid var(--ink);
+  }
+  .tabs { display: flex; flex-wrap: wrap; }
+  .tab-btn {
+    appearance: none; border: 0; border-right: 1px solid rgba(255,255,255,0.14);
+    background: transparent; color: #b5bab5; cursor: pointer;
+    padding: 11px 16px; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.04em; text-transform: uppercase; transition: background 0.15s, color 0.15s;
+  }
+  .tab-btn:hover { color: #fff; background: rgba(255,255,255,0.06); }
+  .tab-btn.active { background: var(--lime); color: var(--ink); }
+  .hw-badge {
+    display: flex; align-items: center; gap: 8px; padding: 8px 14px;
+    font-family: var(--mono); font-size: 10.5px; color: #9ea39f;
+  }
+  .hw-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--lime); display: inline-block; }
+
+  .panel { display: none; flex: 1; padding: 14px 16px; overflow-y: auto; }
+  .panel.active { display: flex; flex-direction: column; gap: 12px; }
+
+  /* Controls bar */
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+    padding: 10px 12px; background: var(--paper2); border: 1.5px solid var(--ink);
+  }
+  .btn-group { display: flex; flex-wrap: wrap; gap: 7px; align-items: center; }
+  .btn {
+    appearance: none; cursor: pointer; font-family: var(--mono); font-size: 11.5px; font-weight: 700;
+    padding: 7px 12px; border: 1.5px solid var(--ink); background: #fff; color: var(--ink);
+    transition: transform 0.08s, background 0.12s;
+  }
+  .btn:hover { background: var(--paper); }
+  .btn:active { transform: translateY(1px); }
+  .btn-primary { background: var(--lime); color: var(--ink); }
+  .btn-primary:hover { background: #d4ff7a; }
+  .btn.is-on { background: var(--ink); color: var(--lime); }
+  .clock-box {
+    display: flex; align-items: center; gap: 12px; font-family: var(--mono); font-size: 12px;
+  }
+  .clock-val {
+    background: var(--ink); color: var(--lime); padding: 4px 10px; font-weight: 700; font-size: 13px;
+    min-width: 78px; text-align: center;
+  }
+  .prompt-bar {
+    font-family: var(--mono); font-size: 11.5px; color: var(--ink2);
+    padding: 7px 11px; background: #fff; border: 1px solid var(--line);
+    display: flex; align-items: center; gap: 8px;
+  }
+  .prompt-pill {
+    background: var(--ink); color: var(--paper); padding: 2px 6px; font-size: 10px; font-weight: 700; flex-shrink: 0;
+  }
+
+  /* 2x2 race grid */
+  .race-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; flex: 1;
+  }
+  .lane-card {
+    display: flex; flex-direction: column; background: #fff; border: 1.5px solid var(--ink);
+    min-height: 205px; max-height: 225px; overflow: hidden;
+  }
+  .lane-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; background: var(--ink); color: var(--paper);
+  }
+  .lane-title { font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+  .lane-speed {
+    font-family: var(--mono); font-size: 12px; font-weight: 700; padding: 2px 7px;
+    color: var(--ink); background: var(--lime);
+  }
+  .lane-card[data-lane="omlx"] .lane-speed { background: var(--coral); }
+  .lane-card[data-lane="q4_moe_q8_dense"] .lane-speed { background: var(--blue); }
+  .lane-card[data-lane="q4_ultra"] .lane-speed { background: var(--blue); }
+
+  .lane-sub {
+    display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    padding: 4px 10px; background: var(--paper2); border-bottom: 1px solid var(--line);
+    font-family: var(--mono); font-size: 10px; color: var(--muted);
+  }
+  .finish-badge {
+    font-weight: 700; padding: 1px 6px; border: 1px solid var(--ink); background: #fff; color: var(--ink);
+  }
+  .finish-badge.done { background: var(--lime); color: var(--ink); }
+  .finish-badge.running { background: var(--ink); color: var(--blue); }
+
+  .prog-track { height: 4px; background: var(--paper2); width: 100%; }
+  .prog-fill { height: 100%; width: 0%; background: var(--ink); transition: width 0.05s linear; }
+  .lane-card[data-lane="lossless"] .prog-fill { background: #4d8a00; }
+  .lane-card[data-lane="q4_ultra"] .prog-fill { background: #0077b6; }
+  .lane-card[data-lane="omlx"] .prog-fill { background: #c93b21; }
+
+  .lane-out {
+    flex: 1; padding: 8px 10px; overflow-y: auto; white-space: pre-wrap; word-break: break-word;
+    font-size: 12px; line-height: 1.5; color: var(--ink2);
+  }
+  .cursor {
+    display: inline-block; width: 6px; height: 12px; background: var(--ink);
+    vertical-align: -2px; margin-left: 2px; animation: blink 0.7s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  /* Tab 2: Roofline Simulator */
+  .roof-layout { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 14px; flex: 1; }
+  .box { background: #fff; border: 1.5px solid var(--ink); padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+  .box-title { font-family: var(--mono); font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; }
+  .slider-row { display: flex; flex-direction: column; gap: 4px; }
+  .slider-row label { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+  .slider-row input[type=range] { width: 100%; accent-color: var(--ink); cursor: pointer; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preset-btn {
+    appearance: none; cursor: pointer; border: 1.5px solid var(--ink); background: var(--paper);
+    padding: 5px 9px; font-family: var(--mono); font-size: 10.5px; font-weight: 700;
+  }
+  .preset-btn:hover, .preset-btn.active { background: var(--ink); color: var(--lime); }
+  .kpi-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+  .kpi {
+    border: 1.5px solid var(--ink); padding: 10px; background: var(--paper);
+  }
+  .kpi.hero { background: var(--lime); }
+  .kpi.warn { background: #ffe4de; }
+  .kpi strong { display: block; font-family: var(--mono); font-size: 22px; line-height: 1.1; }
+  .kpi span { font-family: var(--mono); font-size: 10px; color: var(--muted); text-transform: uppercase; }
+  .stack-bar {
+    height: 34px; display: flex; border: 1.5px solid var(--ink); overflow: hidden;
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+  }
+  .seg-byte { background: var(--ink); color: var(--lime); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+  .seg-disp { background: var(--coral); color: var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+  .seg-tail { background: var(--blue); color: var(--ink); display: flex; align-items: center; justify-content: center; overflow: hidden; white-space: nowrap; }
+  .note-strip {
+    background: var(--ink); color: var(--paper); padding: 10px 12px;
+    font-family: var(--mono); font-size: 11.5px; line-height: 1.55;
+  }
+  .note-strip b { color: var(--lime); }
+
+  /* Tab 3: Certified LM-Head Pareto */
+  .lm-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
+  .lm-pill {
+    appearance: none; cursor: pointer; border: 1.5px solid var(--ink); background: #fff;
+    padding: 8px 6px; text-align: center; font-family: var(--mono);
+  }
+  .lm-pill strong { display: block; font-size: 12px; }
+  .lm-pill small { display: block; font-size: 10px; color: var(--muted); margin-top: 2px; }
+  .lm-pill.opt { border-color: var(--ink); background: #eef9d4; }
+  .lm-pill.cliff { background: #fff0ed; }
+  .lm-pill.active { background: var(--ink); color: var(--lime); }
+  .lm-pill.active small { color: var(--paper); }
+  .meter-row { display: flex; flex-direction: column; gap: 4px; }
+  .meter-head { display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+  .meter-bar { height: 18px; border: 1.5px solid var(--ink); background: var(--paper); overflow: hidden; }
+  .meter-fill { height: 100%; transition: width 0.25s ease; }
+
+  @media (max-width: 720px) {
+    .race-grid, .roof-layout { grid-template-columns: 1fr; }
+    .lm-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .hw-badge { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="tabs" role="tablist">
+      <button class="tab-btn active" data-tab="race" role="tab">01 · Real-Time 1× Speed Race</button>
+      <button class="tab-btn" data-tab="roofline" role="tab">02 · Roofline Launch-Wall Simulator</button>
+      <button class="tab-btn" data-tab="lmhead" role="tab">03 · Certified LM-Head Cliff</button>
+    </div>
+    <div class="hw-badge"><span class="hw-dot"></span>APPLE M5 ULTRA · 80C METAL 4 · 96 GB</div>
+  </header>
+
+  <!-- TAB 1: REAL-TIME SPEED RACE -->
+  <section class="panel active" id="tab-race">
+    <div class="controls">
+      <div class="btn-group">
+        <button class="btn btn-primary" id="btn-play">▶ Start real-time 1× race</button>
+        <button class="btn" id="btn-slow">0.5× slow-mo</button>
+        <button class="btn" id="btn-zh">中文问答</button>
+        <button class="btn is-on" id="btn-en">English</button>
+      </div>
+      <div class="clock-box">
+        <span>WALL CLOCK</span>
+        <span class="clock-val" id="clock-val">0.00 s</span>
+      </div>
+    </div>
+    <div class="prompt-bar">
+      <span class="prompt-pill">PROMPT</span>
+      <span id="prompt-text"></span>
+    </div>
+    <div class="race-grid" id="race-grid"></div>
+  </section>
+
+  <!-- TAB 2: INTERACTIVE ROOFLINE SIMULATOR -->
+  <section class="panel" id="tab-roofline">
+    <div class="roof-layout">
+      <div class="box">
+        <div class="box-title">Presets &amp; hardware knobs (measured law T = 2.56 + B / 987)</div>
+        <div class="preset-row">
+          <button class="preset-btn active" data-b="5.215" data-n="563" data-bs="1">Default-Lossless (5.22 GB)</button>
+          <button class="preset-btn" data-b="3.493" data-n="560" data-bs="1">q4_moe_q8_dense (3.49 GB)</button>
+          <button class="preset-btn" data-b="2.077" data-n="560" data-bs="1">q4_ultra (2.08 GB)</button>
+          <button class="preset-btn" data-b="0.000" data-n="560" data-bs="1">Hypothetical 0-bit magic weights (0 GB)</button>
+          <button class="preset-btn" data-b="5.215" data-n="563" data-bs="8">Continuous Batching (B=8)</button>
+        </div>
+        <div class="slider-row">
+          <label><span>Weight/state bytes read per step B</span><span id="lbl-b">5.22 GB</span></label>
+          <input type="range" id="sl-b" min="0" max="6.0" step="0.01" value="5.215">
+        </div>
+        <div class="slider-row">
+          <label><span>Metal kernel launches per step N (t₀ = 3.61 µs)</span><span id="lbl-n">563 launches</span></label>
+          <input type="range" id="sl-n" min="100" max="700" step="1" value="563">
+        </div>
+        <div class="slider-row">
+          <label><span>Concurrent requests, batch size (amortizes weights and launch wall)</span><span id="lbl-bs">B = 1</span></label>
+          <input type="range" id="sl-bs" min="1" max="8" step="1" value="1">
+        </div>
+        <div class="note-strip" id="roof-insight"></div>
+      </div>
+
+      <div class="box">
+        <div class="box-title">Per-step latency breakdown (live conservation)</div>
+        <div class="kpi-grid">
+          <div class="kpi hero"><strong id="kpi-tpot">7.84 ms</strong><span>per-step latency TPOT</span></div>
+          <div class="kpi"><strong id="kpi-tps">127.5 tok/s</strong><span id="kpi-tps-sub">single-concurrency output speed</span></div>
+          <div class="kpi warn"><strong id="kpi-wall">32.6%</strong><span>fixed launch/sync wall share</span></div>
+          <div class="kpi"><strong id="kpi-agg">127.5 tok/s</strong><span>system total throughput (B × tok/s)</span></div>
+        </div>
+        <div>
+          <div style="font-family:var(--mono);font-size:11px;font-weight:700;margin-bottom:6px;">STEP BREAKDOWN (BYTES / DISPATCH / SYNC TAIL)</div>
+          <div class="stack-bar">
+            <div class="seg-byte" id="seg-byte">67%</div>
+            <div class="seg-disp" id="seg-disp">26%</div>
+            <div class="seg-tail" id="seg-tail">7%</div>
+          </div>
+          <div style="display:flex;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted);margin-top:6px;">
+            <span id="txt-byte">bytes: 5.28 ms</span>
+            <span id="txt-disp">launch floor: 2.03 ms</span>
+            <span id="txt-tail">sync tail: 0.53 ms</span>
+          </div>
+        </div>
+        <div style="font-size:12px;color:var(--muted);line-height:1.55;">
+          Try dragging <b>B to 0 GB</b>: even with weights completely free, 560 launches stay pinned at <b>2.56 ms</b> (a ceiling of 390 tok/s). Then drag <b>Batch Size to 4–8</b>: concurrent requests share the weights and the launch wall, and total throughput jumps straight by 3–5×.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 3: CERTIFIED LM-HEAD PARETO -->
+  <section class="panel" id="tab-lmhead">
+    <div class="box">
+      <div class="box-title">Click any screening bit-width and watch the fallback cliff under 384/384 bit-identity (measured data)</div>
+      <div class="lm-grid" id="lm-grid"></div>
+      <div class="kpi-grid" style="grid-template-columns: repeat(4, 1fr);">
+        <div class="kpi"><strong id="lm-mb">429.1 MB</strong><span>vocabulary resident/moved size</span></div>
+        <div class="kpi hero"><strong id="lm-tpot">7.831 ms</strong><span>end-to-end 1K TPOT</span></div>
+        <div class="kpi" id="lm-fb-box"><strong id="lm-fb">0.0%</strong><span>full BF16 fallback rate</span></div>
+        <div class="kpi"><strong>384/384</strong><span>free-generation bit-identity</span></div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-head"><span>vocabulary size (vs BF16 full, 1,017 MB)</span><span id="lm-save">saves 57.8%</span></div>
+        <div class="meter-bar"><div class="meter-fill" id="m-mem" style="background:var(--ink);"></div></div>
+      </div>
+      <div class="meter-row">
+        <div class="meter-head"><span>fallback triggered (survivors &gt; 1,024 recompute full BF16)</span><span id="lm-fb-raw">0 / 1,920 steps</span></div>
+        <div class="meter-bar"><div class="meter-fill" id="m-fb" style="background:var(--coral);"></div></div>
+      </div>
+      <div class="note-strip" id="lm-note"></div>
+    </div>
+  </section>
+</div>
+
+<script>
+const DEMO_DATA = {"prompts": {"zh_roofline": {"question": "用简明清晰的三点解释：为什么单并发（batch=1）大模型解码阶段主要受限于显存带宽，而不是 GPU 算力？", "lanes": {"lossless": {"name": "APXInf Default-Lossless", "tag": "384/384 bit-exact · Q6 L2 screen", "color": "#c5ff55", "ttft_ms": 58.2, "tpot_ms": 7.83, "tok_s": 127.6, "n_tok": 220, "total_ms": 1774.0, "phys_gb": 61.0, "chunks": [[58.2, "#", 1], [66.0, " ", 2], [73.8, "为什么", 3], [81.4, "单", 4], [89.2, "并发", 5], [96.9, "解码", 6], [104.7, "是", 7], [112.5, "\"", 8], [120.4, "带宽", 9], [128.1, "受限", 10], [135.9, "\"", 11], [143.5, "而非", 12], [151.3, "\"", 13], [159.1, "算力", 14], [166.9, "受限", 15], [174.7, "\"", 16], [182.6, "\n\n", 17], [190.3, "核心", 18], [198.2, "原因", 19], [206.0, "一句话", 20], [213.8, "：**", 21], [221.6, "每", 22], [229.4, "读", 23], [237.2, "一遍", 24], [245.0, "权重", 25], [253.0, "只", 26], [260.9, "做了", 27], [268.7, "极", 28], [276.5, "少的", 29], [284.3, "计算", 30], [292.0, "，", 31], [299.9, "算术", 32], [307.6, "强度", 33], [315.3, "（", 34], [323.2, "F", 35], [331.1, "LO", 36], [338.9, "Ps", 37], [346.6, "/", 38], [354.3, "Byte", 39], [362.0, "）", 40], [369.8, "太低", 41], [377.6, "，", 42], [385.5, "算力", 43], [393.3, "在", 44], [401.1, "\"", 45], [408.8, "等", 46], [416.5, "数据", 47], [424.2, "\"", 48], [432.0, "。**", 49], [439.9, "\n\n", 50], [447.7, "---", 51], [455.6, "\n\n", 52], [463.4, "##", 53], [471.2, " ", 54], [478.9, "1", 55], [486.7, ".", 56], [494.5, " ", 57], [502.4, "每", 58], [510.2, "生成", 59], [518.0, " ", 60], [525.8, "1", 61], [533.7, " ", 62], [541.8, "个", 63], [549.6, " token", 64], [557.9, "，", 65], [566.1, "必须", 66], [574.1, "把", 67], [582.3, "全部", 68], [590.2, "模型", 69], [598.1, "权重", 70], [606.0, "从", 71], [613.8, " H", 72], [621.7, "BM", 73], [629.4, " ", 74], [637.3, "读", 75], [645.1, "一遍", 76], [652.9, "\n\n", 77], [660.6, "解码", 78], [668.6, "阶段", 79], [676.4, "是自", 80], [684.2, "回归", 81], [692.0, "的", 82], [699.9, "：", 83], [707.7, "一次", 84], [715.6, " forward", 85], [723.4, " ", 86], [731.3, "只", 87], [739.3, "处理", 88], [747.2, " **", 89], [755.1, "1", 90], [762.9, " ", 91], [770.7, "个", 92], [778.5, " token", 93], [786.5, "**", 94], [794.4, "，", 95], [802.4, "但要", 96], [810.2, "走完", 97], [817.9, "整个", 98], [825.8, "网络", 99], [833.7, "的所有", 100], [841.6, "层", 101], [849.4, "。", 102], [857.2, "\n\n", 103], [865.0, "-", 104], [872.9, " ", 105], [880.8, "一个", 106], [888.7, " FP", 107], [896.5, "1", 108], [904.5, "6", 109], [912.3, " ", 110], [920.2, "的", 111], [928.1, " ", 112], [936.0, "7", 113], [943.9, "B", 114], [951.7, " ", 115], [959.8, "模型", 116], [967.7, " ≈", 117], [975.6, " **", 118], [983.4, "1", 119], [991.3, "4", 120], [999.0, " GB", 121], [1006.8, " ", 122], [1014.6, "权重", 123], [1022.5, "**", 124], [1030.4, "，", 125], [1038.2, "每", 126], [1046.2, "出", 127], [1054.0, " ", 128], [1061.8, "1", 129], [1069.6, " ", 130], [1077.3, "个", 131], [1085.2, " token", 132], [1093.1, " ", 133], [1100.9, "就得", 134], [1108.7, "完整", 135], [1116.5, "搬运", 136], [1124.4, " ", 137], [1132.3, "1", 138], [1140.1, "4", 139], [1147.9, " GB", 140], [1155.7, "（", 141], [1163.5, "KV", 142], [1171.3, " cache", 143], [1179.2, " ", 144], [1187.1, "另", 145], [1194.9, "算", 146], [1202.6, "，", 147], [1210.5, "但", 148], [1218.3, "单", 149], [1226.1, "并发", 150], [1233.9, "下", 151], [1241.6, "通常", 152], [1249.5, "远", 153], [1257.3, "小于", 154], [1265.1, "权重", 155], [1272.9, "）。", 156], [1280.8, "\n", 157], [1288.6, "-", 158], [1296.4, " ", 159], [1304.2, "这些", 160], [1312.1, "权重", 161], [1319.8, "**", 162], [1327.6, "无法", 163], [1335.4, "复用", 164], [1343.2, "**", 165], [1351.1, "——", 166], [1358.9, "不像", 167], [1366.6, "训练", 168], [1374.5, "或", 169], [1382.2, "大", 170], [1390.1, " batch", 171], [1398.0, " ", 172], [1405.9, "推理", 173], [1413.6, "时", 174], [1421.3, "权重", 175], [1429.3, "可以", 176], [1437.4, "\"", 177], [1445.3, "读", 178], [1453.1, "一次", 179], [1461.0, "、", 180], [1468.7, "算", 181], [1476.6, "很多次", 182], [1484.4, "\"", 183], [1492.3, "。", 184], [1500.1, "\n\n", 185], [1508.1, "##", 186], [1515.9, " ", 187], [1523.8, "2", 188], [1531.5, ".", 189], [1539.3, " ", 190], [1547.2, "算术", 191], [1555.1, "强度", 192], [1562.9, "极低", 193], [1570.6, "：", 194], [1578.5, "读", 195], [1586.4, "得多", 196], [1594.5, "、", 197], [1602.4, "算", 198], [1610.3, "得", 199], [1618.1, "少", 200], [1625.9, "\n\n", 201], [1633.6, "算术", 202], [1641.5, "强度", 203], [1649.3, " =", 204], [1657.0, " ", 205], [1664.8, "计算", 206], [1672.6, "量", 207], [1680.4, " /", 208], [1688.3, " ", 209], [1696.1, "访", 210], [1703.9, "存量", 211], [1711.7, "。", 212], [1719.5, "\n\n", 213], [1727.1, "-", 214], [1734.9, " ", 215], [1742.8, "单", 216], [1750.6, " token", 217], [1758.4, " ", 218], [1766.2, "前", 219], [1774.0, "向", 220]]}, "q4_moe_q8_dense": {"name": "APXInf q4_moe_q8_dense", "tag": "Opt-in preset · KL 0.075 · 6/6 pass", "color": "#78d8ff", "ttft_ms": 49.7, "tpot_ms": 6.01, "tok_s": 166.3, "n_tok": 220, "total_ms": 1366.4, "phys_gb": 42.0, "chunks": [[49.7, "#", 1], [55.8, " ", 2], [61.9, "单", 3], [68.0, "并发", 4], [74.1, "解码", 5], [80.3, "为何", 6], [86.3, "受", 7], [92.3, "限于", 8], [98.3, "显", 9], [104.4, "存", 10], [110.4, "带宽", 11], [116.4, "\n\n", 12], [122.4, "##", 13], [128.4, " ", 14], [134.3, "1", 15], [140.3, ".", 16], [146.3, " ", 17], [152.3, "每", 18], [158.3, "生成", 19], [164.3, "一个", 20], [170.3, " token", 21], [176.2, " ", 22], [182.3, "必须", 23], [188.3, "读取", 24], [194.3, "全部", 25], [200.4, "模型", 26], [206.3, "权重", 27], [212.3, "\n\n", 28], [218.3, "解码", 29], [224.4, "阶段", 30], [230.5, "每", 31], [236.5, "步", 32], [242.5, "只", 33], [248.4, "处理", 34], [254.4, " **", 35], [260.4, "1", 36], [266.4, " ", 37], [272.4, "个", 38], [278.4, " token", 39], [284.3, "**", 40], [290.3, "，", 41], [296.3, "但", 42], [302.4, "必须", 43], [308.3, "把", 44], [314.3, "模型", 45], [320.3, "的全部", 46], [326.3, "参数", 47], [332.3, "（", 48], [338.2, "如", 49], [344.3, " ", 50], [350.2, "7", 51], [356.2, "0", 52], [362.2, "B", 53], [368.2, " ", 54], [374.2, "模型", 55], [380.2, "约", 56], [386.1, " ", 57], [392.2, "1", 58], [398.2, "4", 59], [404.3, "0", 60], [410.3, "GB", 61], [416.2, " @", 62], [422.2, " FP", 63], [428.4, "1", 64], [434.5, "6", 65], [440.4, "）", 66], [446.4, "从", 67], [452.3, " H", 68], [458.3, "BM", 69], [464.3, " ", 70], [470.3, "加载", 71], [476.3, "到", 72], [482.3, "计算", 73], [488.2, "单元", 74], [494.2, "一遍", 75], [500.2, "。", 76], [506.2, "以", 77], [512.2, " H", 78], [518.2, "1", 79], [524.2, "0", 80], [530.2, "0", 81], [536.2, " ", 82], [542.2, "为例", 83], [548.2, "：", 84], [554.2, "\n\n", 85], [560.2, "-", 86], [566.2, " ", 87], [572.3, "显", 88], [578.5, "存", 89], [584.5, "带宽", 90], [590.5, " ≈", 91], [596.6, " **", 92], [602.6, "3", 93], [608.7, ".", 94], [614.8, "3", 95], [620.8, "5", 96], [626.8, " TB", 97], [632.9, "/s", 98], [639.0, "**", 99], [645.0, " →", 100], [651.1, " ", 101], [657.0, "读完", 102], [663.0, " ", 103], [669.0, "1", 104], [675.0, "4", 105], [681.1, "0", 106], [687.1, "GB", 107], [693.1, " ", 108], [699.1, "权重", 109], [705.3, "需", 110], [711.3, " **", 111], [717.4, "~", 112], [723.4, "4", 113], [729.4, "2", 114], [735.5, " ms", 115], [741.4, "**", 116], [747.4, "\n", 117], [753.5, "-", 118], [759.5, " ", 119], [765.5, "算力", 120], [771.6, " ", 121], [777.6, "9", 122], [783.6, "8", 123], [789.5, "9", 124], [795.5, " TF", 125], [801.5, "LO", 126], [807.5, "PS", 127], [813.6, " (", 128], [819.6, "FP", 129], [825.6, "1", 130], [831.6, "6", 131], [837.7, ")", 132], [843.7, " →", 133], [849.7, " ", 134], [855.7, "计算", 135], [861.7, " ", 136], [867.7, "1", 137], [873.7, "4", 138], [879.6, "0", 139], [885.7, " GF", 140], [891.6, "LO", 141], [897.6, "Ps", 142], [903.6, " ", 143], [909.6, "仅需", 144], [915.6, " **", 145], [921.6, "~", 146], [927.6, "0", 147], [933.6, ".", 148], [939.6, "1", 149], [945.6, "4", 150], [951.6, " ms", 151], [957.6, "**", 152], [963.5, "\n\n", 153], [969.5, "**", 154], [975.5, "访", 155], [981.5, "存", 156], [987.5, "耗时", 157], [993.5, "是", 158], [999.5, "计算", 159], [1005.5, "耗", 160], [1011.5, "时的", 161], [1017.7, " ~", 162], [1023.7, "3", 163], [1029.7, "0", 164], [1035.8, "0", 165], [1041.7, " ", 166], [1047.8, "倍", 167], [1053.9, "**", 168], [1059.9, "，", 169], [1065.9, "GPU", 170], [1071.9, " ", 171], [1077.9, "绝大部分", 172], [1084.0, "时间在", 173], [1090.0, "\"", 174], [1096.0, "搬", 175], [1102.0, "数据", 176], [1108.1, "\"", 177], [1114.1, "而非", 178], [1120.1, "\"", 179], [1126.0, "算", 180], [1132.0, "数据", 181], [1138.0, "\"", 182], [1144.0, "。", 183], [1150.0, "\n\n", 184], [1155.9, "##", 185], [1162.0, " ", 186], [1168.0, "2", 187], [1173.9, ".", 188], [1179.9, " ", 189], [1185.9, "算术", 190], [1191.9, "强度", 191], [1197.9, "极低", 192], [1203.9, "，", 193], [1210.0, "算力", 194], [1216.1, "严重", 195], [1222.1, "闲置", 196], [1228.2, "\n\n", 197], [1234.2, "算术", 198], [1240.3, "强度", 199], [1246.4, "（", 200], [1252.3, "Ar", 201], [1258.3, "ithmetic", 202], [1264.3, " Int", 203], [1270.3, "ensity", 204], [1276.3, "）", 205], [1282.3, "=", 206], [1288.4, " ", 207], [1294.3, "计算", 208], [1300.2, "量", 209], [1306.3, " /", 210], [1312.2, " ", 211], [1318.2, "数据", 212], [1324.2, "搬运", 213], [1330.2, "量", 214], [1336.3, "：", 215], [1342.3, "\n\n", 216], [1348.4, "$$", 217], [1354.4, "\\", 218], [1360.4, "text", 219], [1366.4, "{", 220]]}, "q4_ultra": {"name": "APXInf q4_ultra", "tag": "Opt-in preset · -20 GB VRAM · 6/6 pass", "color": "#78d8ff", "ttft_ms": 48.5, "tpot_ms": 4.65, "tok_s": 215.2, "n_tok": 220, "total_ms": 1065.9, "phys_gb": 40.6, "chunks": [[48.5, "#", 1], [53.5, " ", 2], [58.6, "为什么", 3], [63.5, "单", 4], [68.3, "并发", 5], [73.0, "解码", 6], [77.7, "是", 7], [82.3, "\"", 8], [86.9, "带宽", 9], [91.6, "受限", 10], [96.1, "\"", 11], [100.7, "而非", 12], [105.3, "\"", 13], [109.9, "算力", 14], [114.5, "受限", 15], [119.1, "\"", 16], [123.6, "\n\n", 17], [128.3, "##", 18], [132.8, " ", 19], [137.5, "1", 20], [142.1, ".", 21], [146.7, " ", 22], [151.3, "每", 23], [155.9, "生成", 24], [160.5, " ", 25], [165.2, "1", 26], [170.3, " ", 27], [174.9, "个", 28], [179.6, " token", 29], [184.7, " ", 30], [189.9, "必须", 31], [194.5, "搬运", 32], [199.5, "全部", 33], [204.5, "权重", 34], [209.4, "，", 35], [214.5, "计算", 36], [219.2, "量", 37], [223.8, "却", 38], [228.4, "极", 39], [233.1, "小", 40], [237.8, "\n\n", 41], [242.4, "解码", 42], [247.0, "阶段", 43], [251.7, "每", 44], [256.3, "步", 45], [261.0, "要做", 46], [265.6, "一次", 47], [270.2, "完整的", 48], [274.8, "**", 49], [279.3, "前", 50], [283.9, "向", 51], [288.6, "传播", 52], [293.2, "**", 53], [297.7, "：", 54], [302.3, "把", 55], [306.9, "模型", 56], [311.6, "的全部", 57], [316.2, "参数", 58], [320.8, "（", 59], [325.4, "如", 60], [330.0, " ", 61], [334.7, "7", 62], [339.3, "B", 63], [343.9, " ", 64], [348.5, "模型", 65], [353.1, " ≈", 66], [357.7, " ", 67], [362.3, "1", 68], [366.9, "4", 69], [371.5, " GB", 70], [376.1, "，", 71], [380.8, "FP", 72], [385.4, "1", 73], [390.0, "6", 74], [394.7, "）", 75], [399.3, "从", 76], [403.9, "显", 77], [408.5, "存", 78], [413.1, "读", 79], [417.8, "进", 80], [422.3, "片", 81], [426.9, "上", 82], [431.6, "缓存", 83], [436.3, "。", 84], [440.8, "\n", 85], [445.5, "而", 86], [450.1, " batch", 87], [454.6, "=", 88], [459.2, "1", 89], [463.9, " ", 90], [468.5, "时", 91], [473.2, "，", 92], [477.7, "矩阵", 93], [482.4, "乘法", 94], [486.9, "退", 95], [491.6, "化成", 96], [496.2, "**", 97], [500.8, "矩阵", 98], [505.4, "×", 99], [510.0, "向量", 100], [514.7, "（", 101], [519.2, "G", 102], [523.9, "EM", 103], [528.5, "V", 104], [533.1, "）**", 105], [537.8, "，", 106], [542.4, "每个", 107], [547.0, "权重", 108], [551.5, "只", 109], [556.1, "被", 110], [560.7, "复用", 111], [565.3, "一次", 112], [569.9, "——", 113], [574.6, "读", 114], [579.1, "进来", 115], [583.8, " ", 116], [588.4, "2", 117], [593.0, " ", 118], [597.6, "字节", 119], [602.3, "，", 120], [606.9, "只", 121], [611.5, "对应", 122], [616.1, "约", 123], [620.7, " ", 124], [625.3, "1", 125], [629.9, " ", 126], [634.6, "次", 127], [639.2, "乘", 128], [643.9, "加", 129], [648.6, "。", 130], [653.3, "\n", 131], [657.9, "**", 132], [662.6, "算术", 133], [667.2, "强度", 134], [672.0, " ≈", 135], [676.5, " ", 136], [681.1, "1", 137], [685.8, " F", 138], [690.4, "LO", 139], [695.0, "P", 140], [699.7, "/", 141], [704.3, "Byte", 142], [708.9, "**", 143], [713.5, "，", 144], [718.1, "而", 145], [722.8, "现代", 146], [727.4, " GPU", 147], [732.0, " ", 148], [736.6, "的", 149], [741.3, "\"", 150], [745.9, "平衡", 151], [750.6, "点", 152], [755.1, "\"", 153], [759.8, "（", 154], [764.4, "Ro", 155], [769.1, "of", 156], [773.7, "line", 157], [778.4, " ", 158], [783.0, "拐点", 159], [787.8, "）", 160], [792.4, "通常在", 161], [797.0, " **", 162], [801.7, "1", 163], [806.3, "0", 164], [810.9, "0", 165], [815.5, "～", 166], [820.2, "3", 167], [824.8, "0", 168], [829.5, "0", 169], [834.2, " F", 170], [838.8, "LO", 171], [843.4, "P", 172], [848.0, "/", 173], [852.7, "Byte", 174], [857.3, "**", 175], [861.9, "（", 176], [866.5, "如", 177], [871.2, " A", 178], [875.9, "1", 179], [880.4, "0", 180], [885.1, "0", 181], [889.7, "：", 182], [894.4, "3", 183], [899.1, "1", 184], [903.7, "2", 185], [908.4, " TF", 186], [912.9, "LO", 187], [917.5, "PS", 188], [922.1, " ", 189], [926.9, "÷", 190], [931.6, " ", 191], [936.2, "2", 192], [940.8, " TB", 193], [945.4, "/s", 194], [949.9, " ≈", 195], [954.6, " ", 196], [959.3, "1", 197], [964.1, "5", 198], [968.8, "6", 199], [973.4, "）。", 200], [978.0, "差", 201], [982.6, "两个", 202], [987.2, "数量", 203], [991.9, "级", 204], [996.5, "，", 205], [1001.2, "意味着", 206], [1005.8, "算力", 207], [1010.4, "还没", 208], [1015.0, "用上", 209], [1019.6, "，", 210], [1024.3, "带宽", 211], [1028.9, "已经", 212], [1033.4, "饱和", 213], [1038.1, "。", 214], [1042.6, "\n\n", 215], [1047.3, "##", 216], [1051.9, " ", 217], [1056.6, "2", 218], [1061.3, ".", 219], [1065.9, " ", 220]]}, "omlx": {"name": "oMLX 0.8.2 Baseline", "tag": "Measured on the same hardware and weights at 13.54 ms/tok", "color": "#ff795e", "ttft_ms": 78.5, "tpot_ms": 13.54, "tok_s": 73.8, "n_tok": 220, "total_ms": 3044.4, "phys_gb": null, "chunks": [[78.5, "#", 1], [92.1, " ", 2], [105.6, "为什么", 3], [119.2, "单", 4], [132.7, "并发", 5], [146.2, "解码", 6], [159.8, "是", 7], [173.3, "\"", 8], [186.9, "带宽", 9], [200.4, "受限", 10], [214.0, "\"", 11], [227.5, "而非", 12], [241.0, "\"", 13], [254.6, "算力", 14], [268.1, "受限", 15], [281.7, "\"", 16], [295.2, "\n\n", 17], [308.8, "核心", 18], [322.3, "原因", 19], [335.8, "一句话", 20], [349.4, "：**", 21], [362.9, "每", 22], [376.5, "读", 23], [390.0, "一遍", 24], [403.6, "权重", 25], [417.1, "只", 26], [430.6, "做了", 27], [444.2, "极", 28], [457.7, "少的", 29], [471.3, "计算", 30], [484.8, "，", 31], [498.4, "算术", 32], [511.9, "强度", 33], [525.4, "（", 34], [539.0, "F", 35], [552.5, "LO", 36], [566.1, "Ps", 37], [579.6, "/", 38], [593.2, "Byte", 39], [606.7, "）", 40], [620.2, "太低", 41], [633.8, "，", 42], [647.3, "算力", 43], [660.9, "在", 44], [674.4, "\"", 45], [688.0, "等", 46], [701.5, "数据", 47], [715.1, "\"", 48], [728.6, "。**", 49], [742.1, "\n\n", 50], [755.7, "---", 51], [769.2, "\n\n", 52], [782.8, "##", 53], [796.3, " ", 54], [809.9, "1", 55], [823.4, ".", 56], [836.9, " ", 57], [850.5, "每", 58], [864.0, "生成", 59], [877.6, " ", 60], [891.1, "1", 61], [904.7, " ", 62], [918.2, "个", 63], [931.7, " token", 64], [945.3, "，", 65], [958.8, "必须", 66], [972.4, "把", 67], [985.9, "全部", 68], [999.5, "模型", 69], [1013.0, "权重", 70], [1026.5, "从", 71], [1040.1, " H", 72], [1053.6, "BM", 73], [1067.2, " ", 74], [1080.7, "读", 75], [1094.3, "一遍", 76], [1107.8, "\n\n", 77], [1121.3, "解码", 78], [1134.9, "阶段", 79], [1148.4, "是自", 80], [1162.0, "回归", 81], [1175.5, "的", 82], [1189.1, "：", 83], [1202.6, "一次", 84], [1216.1, " forward", 85], [1229.7, " ", 86], [1243.2, "只", 87], [1256.8, "处理", 88], [1270.3, " **", 89], [1283.9, "1", 90], [1297.4, " ", 91], [1310.9, "个", 92], [1324.5, " token", 93], [1338.0, "**", 94], [1351.6, "，", 95], [1365.1, "但要", 96], [1378.7, "走完", 97], [1392.2, "整个", 98], [1405.7, "网络", 99], [1419.3, "的所有", 100], [1432.8, "层", 101], [1446.4, "。", 102], [1459.9, "\n\n", 103], [1473.5, "-", 104], [1487.0, " ", 105], [1500.5, "一个", 106], [1514.1, " FP", 107], [1527.6, "1", 108], [1541.2, "6", 109], [1554.7, " ", 110], [1568.3, "的", 111], [1581.8, " ", 112], [1595.3, "7", 113], [1608.9, "B", 114], [1622.4, " ", 115], [1636.0, "模型", 116], [1649.5, " ≈", 117], [1663.1, " **", 118], [1676.6, "1", 119], [1690.1, "4", 120], [1703.7, " GB", 121], [1717.2, " ", 122], [1730.8, "权重", 123], [1744.3, "**", 124], [1757.9, "，", 125], [1771.4, "每", 126], [1784.9, "出", 127], [1798.5, " ", 128], [1812.0, "1", 129], [1825.6, " ", 130], [1839.1, "个", 131], [1852.7, " token", 132], [1866.2, " ", 133], [1879.7, "就得", 134], [1893.3, "完整", 135], [1906.8, "搬运", 136], [1920.4, " ", 137], [1933.9, "1", 138], [1947.5, "4", 139], [1961.0, " GB", 140], [1974.5, "（", 141], [1988.1, "KV", 142], [2001.6, " cache", 143], [2015.2, " ", 144], [2028.7, "另", 145], [2042.3, "算", 146], [2055.8, "，", 147], [2069.4, "但", 148], [2082.9, "单", 149], [2096.4, "并发", 150], [2110.0, "下", 151], [2123.5, "通常", 152], [2137.1, "远", 153], [2150.6, "小于", 154], [2164.2, "权重", 155], [2177.7, "）。", 156], [2191.2, "\n", 157], [2204.8, "-", 158], [2218.3, " ", 159], [2231.9, "这些", 160], [2245.4, "权重", 161], [2259.0, "**", 162], [2272.5, "无法", 163], [2286.0, "复用", 164], [2299.6, "**", 165], [2313.1, "——", 166], [2326.7, "不像", 167], [2340.2, "训练", 168], [2353.8, "或", 169], [2367.3, "大", 170], [2380.8, " batch", 171], [2394.4, " ", 172], [2407.9, "推理", 173], [2421.5, "时", 174], [2435.0, "权重", 175], [2448.6, "可以", 176], [2462.1, "\"", 177], [2475.6, "读", 178], [2489.2, "一次", 179], [2502.7, "、", 180], [2516.3, "算", 181], [2529.8, "很多次", 182], [2543.4, "\"", 183], [2556.9, "。", 184], [2570.4, "\n\n", 185], [2584.0, "##", 186], [2597.5, " ", 187], [2611.1, "2", 188], [2624.6, ".", 189], [2638.2, " ", 190], [2651.7, "算术", 191], [2665.2, "强度", 192], [2678.8, "极低", 193], [2692.3, "：", 194], [2705.9, "读", 195], [2719.4, "得多", 196], [2733.0, "、", 197], [2746.5, "算", 198], [2760.0, "得", 199], [2773.6, "少", 200], [2787.1, "\n\n", 201], [2800.7, "算术", 202], [2814.2, "强度", 203], [2827.8, " =", 204], [2841.3, " ", 205], [2854.8, "计算", 206], [2868.4, "量", 207], [2881.9, " /", 208], [2895.5, " ", 209], [2909.0, "访", 210], [2922.6, "存量", 211], [2936.1, "。", 212], [2949.6, "\n\n", 213], [2963.2, "-", 214], [2976.7, " ", 215], [2990.3, "单", 216], [3003.8, " token", 217], [3017.4, " ", 218], [3030.9, "前", 219], [3044.4, "向", 220]]}}}, "en_roofline": {"question": "In three crisp bullet points, explain why batch=1 LLM decode is memory-bandwidth bound rather than compute bound.", "lanes": {"lossless": {"name": "APXInf Default-Lossless", "tag": "384/384 bit-exact · Q6 L2 screen", "color": "#c5ff55", "ttft_ms": 54.2, "tpot_ms": 7.81, "tok_s": 128.0, "n_tok": 180, "total_ms": 1453.0, "phys_gb": 61.0, "chunks": [[54.2, "-", 1], [62.1, " **", 2], [69.9, "Neg", 3], [77.7, "lig", 4], [85.5, "ible", 5], [93.3, " arithmetic", 6], [101.1, " intensity", 7], [108.9, " (", 8], [116.7, "F", 9], [124.5, "LO", 10], [132.3, "Ps", 11], [140.2, " per", 12], [148.0, " byte", 13], [155.7, "):**", 14], [163.4, " Each", 15], [171.2, " generated", 16], [179.0, " token", 17], [186.8, " requires", 18], [194.5, " a", 19], [202.3, " full", 20], [210.1, " pass", 21], [218.0, " over", 22], [225.8, " all", 23], [233.5, " model", 24], [241.3, " weights", 25], [249.0, " (", 26], [256.8, "e", 27], [264.6, ".g", 28], [272.4, ".,", 29], [280.3, " ~", 30], [288.0, "2", 31], [295.8, " bytes", 32], [303.5, " per", 33], [311.2, " parameter", 34], [319.0, " in", 35], [326.8, " FP", 36], [334.6, "1", 37], [342.4, "6", 38], [350.0, ")", 39], [357.8, " but", 40], [365.6, " performs", 41], [373.4, " only", 42], [381.2, " ~", 43], [389.1, "2", 44], [396.9, " F", 45], [404.8, "LO", 46], [412.5, "Ps", 47], [420.4, " per", 48], [428.1, " parameter", 49], [435.8, ".", 50], [443.5, " This", 51], [451.2, " yields", 52], [458.9, " an", 53], [466.6, " arithmetic", 54], [474.4, " intensity", 55], [482.1, " of", 56], [489.9, " roughly", 57], [497.6, " ", 58], [505.4, "1", 59], [513.1, " F", 60], [520.9, "LO", 61], [528.6, "P", 62], [536.5, "/", 63], [544.2, "byte", 64], [552.1, ",", 65], [559.9, " which", 66], [567.8, " is", 67], [575.6, " orders", 68], [583.3, " of", 69], [591.2, " magnitude", 70], [598.9, " below", 71], [606.8, " the", 72], [614.7, " \"", 73], [622.5, "ridge", 74], [630.2, " point", 75], [638.1, "\"", 76], [646.0, " of", 77], [653.7, " modern", 78], [661.5, " acceler", 79], [669.3, "ators", 80], [677.1, " (", 81], [684.9, "typically", 82], [692.8, " ", 83], [700.7, "1", 84], [708.4, "0", 85], [716.2, "0", 86], [724.0, "–", 87], [731.8, "5", 88], [739.6, "0", 89], [747.4, "0", 90], [755.3, "+", 91], [763.4, " F", 92], [771.1, "LO", 93], [779.0, "Ps", 94], [786.8, "/", 95], [794.7, "byte", 96], [802.5, " required", 97], [810.3, " to", 98], [818.0, " satur", 99], [825.9, "ate", 100], [833.7, " compute", 101], [841.6, ").", 102], [849.4, "\n\n", 103], [857.1, "-", 104], [865.0, " **", 105], [872.8, "Domin", 106], [880.6, "ant", 107], [888.5, " latency", 108], [896.4, " is", 109], [904.2, " weight", 110], [912.0, " loading", 111], [919.8, ",", 112], [927.8, " not", 113], [935.6, " math", 114], [943.4, ":**", 115], [951.2, " The", 116], [959.1, " GPU", 117], [966.9, " spends", 118], [974.7, " the", 119], [982.5, " vast", 120], [990.3, " majority", 121], [998.2, " of", 122], [1006.0, " its", 123], [1013.8, " time", 124], [1021.7, " stalled", 125], [1029.5, " waiting", 126], [1037.4, " to", 127], [1045.2, " fetch", 128], [1053.0, " weights", 129], [1060.8, " from", 130], [1068.6, " H", 131], [1076.6, "BM", 132], [1084.5, " into", 133], [1092.3, " on", 134], [1100.1, "-ch", 135], [1107.9, "ip", 136], [1115.7, " SR", 137], [1123.6, "AM", 138], [1131.6, "/", 139], [1139.4, "registers", 140], [1147.2, ".", 141], [1155.0, " The", 142], [1162.8, " actual", 143], [1170.7, " matrix", 144], [1178.7, "-vector", 145], [1186.5, " multiplication", 146], [1194.3, " (", 147], [1202.1, "G", 148], [1210.0, "EM", 149], [1218.0, "V", 150], [1225.9, ")", 151], [1233.6, " completes", 152], [1241.4, " almost", 153], [1249.3, " instantly", 154], [1257.1, " once", 155], [1264.9, " data", 156], [1272.7, " arrives", 157], [1280.4, ",", 158], [1288.4, " leaving", 159], [1296.1, " compute", 160], [1304.1, " units", 161], [1311.8, " idle", 162], [1319.6, " while", 163], [1327.4, " the", 164], [1335.2, " memory", 165], [1343.1, " bus", 166], [1350.9, " operates", 167], [1358.6, " at", 168], [1366.4, " near", 169], [1374.2, "-max", 170], [1382.0, "imum", 171], [1389.9, " throughput", 172], [1398.1, ".", 173], [1405.9, "\n\n", 174], [1413.8, "-", 175], [1421.6, " **", 176], [1429.5, "Batch", 177], [1437.3, "ing", 178], [1445.2, " is", 179], [1453.0, " required", 180]]}, "q4_moe_q8_dense": {"name": "APXInf q4_moe_q8_dense", "tag": "Opt-in preset · KL 0.075 · 6/6 pass", "color": "#78d8ff", "ttft_ms": 43.9, "tpot_ms": 6.03, "tok_s": 165.8, "n_tok": 161, "total_ms": 1002.7, "phys_gb": 42.0, "chunks": [[43.9, "-", 1], [49.9, " **", 2], [55.9, "Neg", 3], [61.8, "lig", 4], [67.8, "ible", 5], [73.8, " Arithmetic", 6], [79.8, " Int", 7], [85.8, "ensity", 8], [91.8, ":**", 9], [97.8, " With", 10], [103.8, " a", 11], [109.8, " batch", 12], [115.7, " size", 13], [121.7, " of", 14], [127.7, " ", 15], [133.7, "1", 16], [139.7, ",", 17], [145.7, " the", 18], [151.7, " model", 19], [157.7, " must", 20], [163.8, " load", 21], [169.8, " billions", 22], [175.7, " of", 23], [181.7, " parameter", 24], [187.6, " weights", 25], [193.7, " from", 26], [199.7, " VR", 27], [205.7, "AM", 28], [211.7, " to", 29], [217.7, " perform", 30], [223.7, " only", 31], [229.7, " a", 32], [235.6, " few", 33], [241.6, " floating", 34], [247.6, "-point", 35], [253.6, " operations", 36], [259.6, " per", 37], [265.7, " weight", 38], [271.6, " (", 39], [277.6, "effect", 40], [283.6, "ively", 41], [289.5, " a", 42], [295.5, " matrix", 43], [301.4, "-vector", 44], [307.4, " multiplication", 45], [313.4, "),", 46], [319.4, " resulting", 47], [325.4, " in", 48], [331.4, " a", 49], [337.4, " ratio", 50], [343.3, " far", 51], [349.4, " below", 52], [355.3, " the", 53], [361.3, " hardware", 54], [367.3, "'s", 55], [373.3, " compute", 56], [379.3, "-to", 57], [385.3, "-band", 58], [391.2, "width", 59], [397.3, " balance", 60], [403.2, " point", 61], [409.2, ".", 62], [415.2, "\n", 63], [421.2, "-", 64], [427.2, " **", 65], [433.2, "St", 66], [439.2, "alled", 67], [445.2, " Compute", 68], [451.2, " Units", 69], [457.1, ":**", 70], [463.1, " The", 71], [469.1, " GPU", 72], [475.2, "'s", 73], [481.1, " massive", 74], [487.1, " parallel", 75], [493.1, " processing", 76], [499.1, " cores", 77], [505.0, " sit", 78], [511.1, " idle", 79], [517.1, " waiting", 80], [523.1, " for", 81], [529.1, " data", 82], [535.1, " to", 83], [541.1, " arrive", 84], [547.0, " from", 85], [553.0, " memory", 86], [559.0, ";", 87], [564.9, " the", 88], [570.9, " latency", 89], [577.0, " of", 90], [583.0, " fetching", 91], [589.0, " weights", 92], [594.9, " and", 93], [600.9, " KV", 94], [606.9, " cache", 95], [612.9, " dominates", 96], [618.9, " the", 97], [624.9, " execution", 98], [630.9, " time", 99], [636.8, ",", 100], [642.9, " making", 101], [648.8, " the", 102], [654.8, " theoretical", 103], [660.8, " peak", 104], [666.8, " F", 105], [672.8, "LO", 106], [678.8, "PS", 107], [684.8, " irrelevant", 108], [690.8, " to", 109], [696.8, " actual", 110], [702.8, " throughput", 111], [708.8, ".", 112], [714.8, "\n", 113], [720.8, "-", 114], [726.8, " **", 115], [732.9, "Sequential", 116], [739.0, " Token", 117], [744.9, " Generation", 118], [750.9, ":**", 119], [756.9, " Because", 120], [762.9, " autore", 121], [768.9, "gressive", 122], [774.9, " decoding", 123], [780.8, " is", 124], [786.9, " strictly", 125], [792.8, " serial", 126], [798.8, ",", 127], [804.8, " the", 128], [810.8, " system", 129], [816.8, " cannot", 130], [822.8, " overlap", 131], [828.8, " computation", 132], [834.8, " across", 133], [840.8, " multiple", 134], [846.8, " requests", 135], [852.8, " to", 136], [858.7, " amort", 137], [864.7, "ize", 138], [870.7, " the", 139], [876.7, " cost", 140], [882.7, " of", 141], [888.8, " loading", 142], [894.8, " weights", 143], [900.9, ",", 144], [906.9, " forcing", 145], [912.9, " every", 146], [918.9, " single", 147], [924.9, " generated", 148], [930.9, " token", 149], [936.9, " to", 150], [942.9, " pay", 151], [948.8, " the", 152], [954.8, " full", 153], [960.8, " latency", 154], [966.8, " penalty", 155], [972.8, " of", 156], [978.8, " a", 157], [984.8, " complete", 158], [990.7, " memory", 159], [996.7, " read", 160], [1002.7, ".", 161]]}, "q4_ultra": {"name": "APXInf q4_ultra", "tag": "Opt-in preset · -20 GB VRAM · 6/6 pass", "color": "#78d8ff", "ttft_ms": 37.4, "tpot_ms": 4.6, "tok_s": 217.4, "n_tok": 180, "total_ms": 860.7, "phys_gb": 40.6, "chunks": [[37.4, "Here", 1], [42.0, " are", 2], [46.6, " three", 3], [51.2, " crisp", 4], [55.7, " bullet", 5], [60.3, " points", 6], [65.0, " explaining", 7], [69.5, " why", 8], [74.1, " L", 9], [78.8, "LM", 10], [83.3, " decoding", 11], [87.9, " with", 12], [92.5, " a", 13], [97.0, " batch", 14], [101.6, " size", 15], [106.2, " of", 16], [110.8, " ", 17], [115.4, "1", 18], [120.0, " is", 19], [124.6, " memory", 20], [129.2, "-band", 21], [133.8, "width", 22], [138.4, " bound", 23], [143.0, ":", 24], [147.6, "\n\n", 25], [152.2, "*", 26], [156.8, "  ", 27], [161.3, " **", 28], [165.9, "Low", 29], [170.5, " Arithmetic", 30], [175.2, " Int", 31], [179.7, "ensity", 32], [184.3, ":**", 33], [188.8, " Generating", 34], [193.4, " a", 35], [197.9, " single", 36], [202.6, " token", 37], [207.2, " requires", 38], [211.7, " loading", 39], [216.4, " the", 40], [220.9, " entire", 41], [225.6, " model", 42], [230.1, "'s", 43], [234.7, " parameters", 44], [239.3, " (", 45], [243.9, "weights", 46], [248.4, ")", 47], [253.0, " and", 48], [257.7, " the", 49], [262.3, " full", 50], [266.8, " KV", 51], [271.4, " cache", 52], [275.9, " from", 53], [280.5, " VR", 54], [285.1, "AM", 55], [289.6, " into", 56], [294.3, " the", 57], [298.8, " compute", 58], [303.5, " units", 59], [308.1, ",", 60], [312.7, " but", 61], [317.4, " performs", 62], [321.9, " only", 63], [326.5, " one", 64], [331.2, " matrix", 65], [335.7, "-vector", 66], [340.3, " multiplication", 67], [344.9, " per", 68], [349.5, " parameter", 69], [354.1, ".", 70], [358.7, " This", 71], [363.3, " results", 72], [367.9, " in", 73], [372.5, " a", 74], [377.1, " negligible", 75], [381.7, " ratio", 76], [386.3, " of", 77], [390.9, " floating", 78], [395.4, "-point", 79], [400.0, " operations", 80], [404.6, " to", 81], [409.2, " data", 82], [413.8, " movement", 83], [418.4, " (", 84], [423.0, "F", 85], [427.6, "LO", 86], [432.2, "Ps", 87], [436.8, " per", 88], [441.4, " byte", 89], [446.0, "),", 90], [450.5, " leaving", 91], [455.2, " compute", 92], [459.8, " units", 93], [464.4, " idle", 94], [469.0, " while", 95], [473.7, " waiting", 96], [478.2, " for", 97], [482.9, " data", 98], [487.5, ".", 99], [492.2, "\n", 100], [496.8, "*", 101], [501.4, "  ", 102], [506.0, " **", 103], [510.6, "Domin", 104], [515.1, "ant", 105], [519.8, " Lat", 106], [524.4, "ency", 107], [529.0, " in", 108], [533.5, " Data", 109], [538.1, " Loading", 110], [542.7, ":**", 111], [547.3, " The", 112], [551.8, " time", 113], [556.5, " required", 114], [561.1, " to", 115], [565.7, " stream", 116], [570.3, " the", 117], [574.9, " massive", 118], [579.5, " volume", 119], [584.0, " of", 120], [588.6, " weights", 121], [593.2, " and", 122], [597.9, " context", 123], [602.5, " data", 124], [607.1, " across", 125], [611.6, " the", 126], [616.2, " memory", 127], [620.8, " bus", 128], [625.4, " vastly", 129], [630.0, " exceeds", 130], [634.6, " the", 131], [639.3, " time", 132], [643.9, " required", 133], [648.5, " to", 134], [653.1, " execute", 135], [657.7, " the", 136], [662.3, " actual", 137], [666.8, " calculations", 138], [671.4, ".", 139], [676.0, " Consequently", 140], [680.6, ",", 141], [685.2, " the", 142], [689.8, " total", 143], [694.5, " latency", 144], [699.1, " is", 145], [703.7, " defined", 146], [708.4, " by", 147], [713.0, " memory", 148], [717.6, " throughput", 149], [722.2, " (", 150], [726.9, "bytes", 151], [731.5, "/", 152], [736.2, "second", 153], [740.8, ")", 154], [745.4, " rather", 155], [750.0, " than", 156], [754.5, " processor", 157], [759.1, " speed", 158], [763.8, " (", 159], [768.4, "F", 160], [772.9, "LO", 161], [777.5, "Ps", 162], [782.2, "/", 163], [786.7, "second", 164], [791.4, ").", 165], [796.0, "\n", 166], [800.6, "*", 167], [805.3, "  ", 168], [809.9, " **", 169], [814.5, "In", 170], [819.0, "ability", 171], [823.6, " to", 172], [828.3, " Am", 173], [832.9, "ort", 174], [837.5, "ize", 175], [842.1, " Over", 176], [846.7, "head", 177], [851.3, ":**", 178], [856.0, " Without", 179], [860.7, " a", 180]]}, "omlx": {"name": "oMLX 0.8.2 Baseline", "tag": "Measured on the same hardware and weights at 13.54 ms/tok", "color": "#ff795e", "ttft_ms": 73.2, "tpot_ms": 13.54, "tok_s": 73.8, "n_tok": 180, "total_ms": 2497.4, "phys_gb": null, "chunks": [[73.2, "-", 1], [86.8, " **", 2], [100.3, "Neg", 3], [113.9, "lig", 4], [127.4, "ible", 5], [140.9, " arithmetic", 6], [154.5, " intensity", 7], [168.0, " (", 8], [181.6, "F", 9], [195.1, "LO", 10], [208.7, "Ps", 11], [222.2, " per", 12], [235.7, " byte", 13], [249.3, "):**", 14], [262.8, " Each", 15], [276.4, " generated", 16], [289.9, " token", 17], [303.5, " requires", 18], [317.0, " a", 19], [330.6, " full", 20], [344.1, " pass", 21], [357.6, " over", 22], [371.2, " all", 23], [384.7, " model", 24], [398.3, " weights", 25], [411.8, " (", 26], [425.4, "e", 27], [438.9, ".g", 28], [452.4, ".,", 29], [466.0, " ~", 30], [479.5, "2", 31], [493.1, " bytes", 32], [506.6, " per", 33], [520.2, " parameter", 34], [533.7, " in", 35], [547.2, " FP", 36], [560.8, "1", 37], [574.3, "6", 38], [587.9, ")", 39], [601.4, " but", 40], [615.0, " performs", 41], [628.5, " only", 42], [642.0, " ~", 43], [655.6, "2", 44], [669.1, " F", 45], [682.7, "LO", 46], [696.2, "Ps", 47], [709.8, " per", 48], [723.3, " parameter", 49], [736.8, ".", 50], [750.4, " This", 51], [763.9, " yields", 52], [777.5, " an", 53], [791.0, " arithmetic", 54], [804.6, " intensity", 55], [818.1, " of", 56], [831.6, " roughly", 57], [845.2, " ", 58], [858.7, "1", 59], [872.3, " F", 60], [885.8, "LO", 61], [899.4, "P", 62], [912.9, "/", 63], [926.4, "byte", 64], [940.0, ",", 65], [953.5, " which", 66], [967.1, " is", 67], [980.6, " orders", 68], [994.2, " of", 69], [1007.7, " magnitude", 70], [1021.2, " below", 71], [1034.8, " the", 72], [1048.3, " \"", 73], [1061.9, "ridge", 74], [1075.4, " point", 75], [1089.0, "\"", 76], [1102.5, " of", 77], [1116.0, " modern", 78], [1129.6, " acceler", 79], [1143.1, "ators", 80], [1156.7, " (", 81], [1170.2, "typically", 82], [1183.8, " ", 83], [1197.3, "1", 84], [1210.8, "0", 85], [1224.4, "0", 86], [1237.9, "–", 87], [1251.5, "5", 88], [1265.0, "0", 89], [1278.6, "0", 90], [1292.1, "+", 91], [1305.6, " F", 92], [1319.2, "LO", 93], [1332.7, "Ps", 94], [1346.3, "/", 95], [1359.8, "byte", 96], [1373.4, " required", 97], [1386.9, " to", 98], [1400.4, " satur", 99], [1414.0, "ate", 100], [1427.5, " compute", 101], [1441.1, ").", 102], [1454.6, "\n\n", 103], [1468.2, "-", 104], [1481.7, " **", 105], [1495.2, "Domin", 106], [1508.8, "ant", 107], [1522.3, " latency", 108], [1535.9, " is", 109], [1549.4, " weight", 110], [1563.0, " loading", 111], [1576.5, ",", 112], [1590.0, " not", 113], [1603.6, " math", 114], [1617.1, ":**", 115], [1630.7, " The", 116], [1644.2, " GPU", 117], [1657.8, " spends", 118], [1671.3, " the", 119], [1684.9, " vast", 120], [1698.4, " majority", 121], [1711.9, " of", 122], [1725.5, " its", 123], [1739.0, " time", 124], [1752.6, " stalled", 125], [1766.1, " waiting", 126], [1779.7, " to", 127], [1793.2, " fetch", 128], [1806.7, " weights", 129], [1820.3, " from", 130], [1833.8, " H", 131], [1847.4, "BM", 132], [1860.9, " into", 133], [1874.5, " on", 134], [1888.0, "-ch", 135], [1901.5, "ip", 136], [1915.1, " SR", 137], [1928.6, "AM", 138], [1942.2, "/", 139], [1955.7, "registers", 140], [1969.3, ".", 141], [1982.8, " The", 142], [1996.3, " actual", 143], [2009.9, " matrix", 144], [2023.4, "-vector", 145], [2037.0, " multiplication", 146], [2050.5, " (", 147], [2064.1, "G", 148], [2077.6, "EM", 149], [2091.1, "V", 150], [2104.7, ")", 151], [2118.2, " completes", 152], [2131.8, " almost", 153], [2145.3, " instantly", 154], [2158.9, " once", 155], [2172.4, " data", 156], [2185.9, " arrives", 157], [2199.5, ",", 158], [2213.0, " leaving", 159], [2226.6, " compute", 160], [2240.1, " units", 161], [2253.7, " idle", 162], [2267.2, " while", 163], [2280.7, " the", 164], [2294.3, " memory", 165], [2307.8, " bus", 166], [2321.4, " operates", 167], [2334.9, " at", 168], [2348.5, " near", 169], [2362.0, "-max", 170], [2375.5, "imum", 171], [2389.1, " throughput", 172], [2402.6, ".", 173], [2416.2, "\n\n", 174], [2429.7, "-", 175], [2443.3, " **", 176], [2456.8, "Batch", 177], [2470.3, "ing", 178], [2483.9, " is", 179], [2497.4, " required", 180]]}}}}};
+
+// --- Tab switching ---
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// --- TAB 1: Real-Time Speed Race ---
+const LANE_ORDER = ['omlx', 'lossless', 'q4_moe_q8_dense', 'q4_ultra'];
+let curPrompt = 'en_roofline';
+let speedMult = 1.0;
+let rafId = null;
+
+function renderRaceCards(showFinal) {
+  const p = DEMO_DATA.prompts[curPrompt];
+  document.getElementById('prompt-text').textContent = p.question;
+  const grid = document.getElementById('race-grid');
+  grid.innerHTML = '';
+  LANE_ORDER.forEach(key => {
+    const lane = p.lanes[key];
+    const card = document.createElement('div');
+    card.className = 'lane-card';
+    card.dataset.lane = key;
+    const memTxt = lane.phys_gb ? ` · peak ${lane.phys_gb} GB` : '';
+    const fullText = showFinal ? lane.chunks.map(c => c[1]).join('') : '';
+    card.innerHTML = `
+      <div class="lane-head">
+        <span class="lane-title">${lane.name}</span>
+        <span class="lane-speed">${lane.tok_s} tok/s</span>
+      </div>
+      <div class="lane-sub">
+        <span>${lane.tag}${memTxt}</span>
+        <span class="finish-badge ${showFinal ? 'done' : ''}" id="badge-${key}">
+          ${showFinal ? `DONE · ${(lane.total_ms/1000).toFixed(2)}s (${lane.n_tok}t)` : 'READY'}
+        </span>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="prog-${key}" style="width:${showFinal ? 100 : 0}%"></div></div>
+      <div class="lane-out" id="out-${key}"></div>
+    `;
+    grid.appendChild(card);
+    if (showFinal) {
+      document.getElementById('out-' + key).textContent = fullText;
+    }
+  });
+  const maxMs = Math.max(...LANE_ORDER.map(k => p.lanes[k].total_ms));
+  document.getElementById('clock-val').textContent = showFinal ? (maxMs / 1000).toFixed(2) + ' s' : '0.00 s';
+}
+
+function startRace(mult) {
+  if (rafId) cancelAnimationFrame(rafId);
+  speedMult = mult;
+  renderRaceCards(false);
+  const p = DEMO_DATA.prompts[curPrompt];
+  const state = {};
+  LANE_ORDER.forEach(k => {
+    state[k] = { idx: 0, text: '', done: false };
+    const b = document.getElementById('badge-' + k);
+    b.textContent = 'RUNNING';
+    b.className = 'finish-badge running';
+  });
+  const t0 = performance.now();
+  const maxMs = Math.max(...LANE_ORDER.map(k => p.lanes[k].total_ms));
+
+  function tick(now) {
+    const simMs = (now - t0) * speedMult;
+    document.getElementById('clock-val').textContent = Math.min(simMs, maxMs) / 1000 < 10
+      ? (Math.min(simMs, maxMs) / 1000).toFixed(2) + ' s'
+      : (Math.min(simMs, maxMs) / 1000).toFixed(1) + ' s';
+
+    let allDone = true;
+    LANE_ORDER.forEach(k => {
+      const lane = p.lanes[k];
+      const st = state[k];
+      if (st.done) return;
+      let changed = false;
+      while (st.idx < lane.chunks.length && lane.chunks[st.idx][0] <= simMs) {
+        st.text += lane.chunks[st.idx][1];
+        st.idx++;
+        changed = true;
+      }
+      const outEl = document.getElementById('out-' + k);
+      const progEl = document.getElementById('prog-' + k);
+      const pct = Math.min(100, (st.idx / lane.chunks.length) * 100);
+      progEl.style.width = pct + '%';
+
+      if (st.idx >= lane.chunks.length) {
+        st.done = true;
+        outEl.textContent = st.text;
+        outEl.scrollTop = outEl.scrollHeight;
+        const b = document.getElementById('badge-' + k);
+        b.textContent = `DONE · ${(lane.total_ms/1000).toFixed(2)}s`;
+        b.className = 'finish-badge done';
+      } else {
+        allDone = false;
+        if (changed) {
+          outEl.textContent = st.text;
+          const cur = document.createElement('span');
+          cur.className = 'cursor';
+          outEl.appendChild(cur);
+          outEl.scrollTop = outEl.scrollHeight;
+        }
+      }
+    });
+    if (!allDone) rafId = requestAnimationFrame(tick);
+  }
+  rafId = requestAnimationFrame(tick);
+}
+
+document.getElementById('btn-play').addEventListener('click', () => startRace(1.0));
+document.getElementById('btn-slow').addEventListener('click', () => startRace(0.5));
+document.getElementById('btn-zh').addEventListener('click', () => {
+  if (rafId) cancelAnimationFrame(rafId);
+  curPrompt = 'zh_roofline';
+  document.getElementById('btn-zh').classList.add('is-on');
+  document.getElementById('btn-en').classList.remove('is-on');
+  renderRaceCards(true);
+});
+document.getElementById('btn-en').addEventListener('click', () => {
+  if (rafId) cancelAnimationFrame(rafId);
+  curPrompt = 'en_roofline';
+  document.getElementById('btn-en').classList.add('is-on');
+  document.getElementById('btn-zh').classList.remove('is-on');
+  renderRaceCards(true);
+});
+renderRaceCards(true);
+
+// --- TAB 2: Interactive Roofline Simulator ---
+const slB = document.getElementById('sl-b');
+const slN = document.getElementById('sl-n');
+const slBs = document.getElementById('sl-bs');
+
+function updateRoofline() {
+  const B = parseFloat(slB.value);
+  const N = parseInt(slN.value, 10);
+  const bs = parseInt(slBs.value, 10);
+  document.getElementById('lbl-b').textContent = B.toFixed(2) + ' GB';
+  document.getElementById('lbl-n').textContent = N + ' launches';
+  document.getElementById('lbl-bs').textContent = 'B = ' + bs;
+
+  // Model: Shared weights B + per-request KV/state delta (~0.15 GB * (bs-1)), marginal BW 987.1 GB/s,
+  // Metal launch floor N * 3.61 us + 0.53 ms sync/host tail.
+  const effBytes = B + (bs - 1) * 0.15;
+  const byteMs = effBytes / 0.9871;
+  const dispMs = N * 0.00361;
+  const tailMs = 0.53;
+  const totalMs = byteMs + dispMs + tailMs;
+  const perReqTps = 1000.0 / totalMs;
+  const aggTps = perReqTps * bs;
+  const wallPct = ((dispMs + tailMs) / totalMs) * 100;
+
+  document.getElementById('kpi-tpot').textContent = totalMs.toFixed(2) + ' ms';
+  document.getElementById('kpi-tps').textContent = perReqTps.toFixed(1) + ' tok/s';
+  document.getElementById('kpi-tps-sub').textContent = bs > 1 ? `per-request speed (B=${bs})` : 'single-concurrency output speed';
+  document.getElementById('kpi-wall').textContent = wallPct.toFixed(1) + '%';
+  document.getElementById('kpi-agg').textContent = aggTps.toFixed(0) + ' tok/s';
+
+  const pByte = (byteMs / totalMs) * 100;
+  const pDisp = (dispMs / totalMs) * 100;
+  const pTail = Math.max(0, 100 - pByte - pDisp);
+  const eByte = document.getElementById('seg-byte');
+  const eDisp = document.getElementById('seg-disp');
+  const eTail = document.getElementById('seg-tail');
+  eByte.style.width = pByte + '%'; eByte.textContent = pByte >= 14 ? `${pByte.toFixed(0)}%` : '';
+  eDisp.style.width = pDisp + '%'; eDisp.textContent = pDisp >= 14 ? `${pDisp.toFixed(0)}%` : '';
+  eTail.style.width = pTail + '%'; eTail.textContent = pTail >= 10 ? `${pTail.toFixed(0)}%` : '';
+
+  document.getElementById('txt-byte').textContent = `bytes: ${byteMs.toFixed(2)} ms`;
+  document.getElementById('txt-disp').textContent = `launch floor: ${dispMs.toFixed(2)} ms`;
+  document.getElementById('txt-tail').textContent = `sync tail: ${tailMs.toFixed(2)} ms`;
+
+  let msg = '';
+  if (B < 0.1) {
+    msg = `<b>0-bit limit test:</b> with weights fully at zero, ${N} Metal launches still lock in <b>${totalMs.toFixed(2)} ms/tok</b> (a ceiling of ${perReqTps.toFixed(0)} tok/s) — the launch wall single concurrency cannot break by quantization.`;
+  } else if (bs > 1) {
+    msg = `<b>Continuous batching in effect (B=${bs}):</b> ${bs} requests share ${B.toFixed(2)} GB of weights and a ${(dispMs+tailMs).toFixed(2)} ms launch wall, per-request speed still holds at <b>${perReqTps.toFixed(0)} tok/s</b>, and system total throughput climbs to <b>${aggTps.toFixed(0)} tok/s (${(aggTps / (1000/(B/0.9871 + dispMs + tailMs))).toFixed(2)}×)</b>!`;
+  } else if (wallPct > 50) {
+    msg = `<b>Launch wall hit (${wallPct.toFixed(1)}%):</b> fixed launch/sync overhead now exceeds weight movement itself (${(dispMs+tailMs).toFixed(2)} ms vs ${byteMs.toFixed(2)} ms); pushing bit-width lower returns less and less.`;
+  } else {
+    msg = `<b>Bandwidth and launch jointly in charge:</b> the custom Metal GEMV pulls out <b>987 GB/s</b> of marginal bandwidth; movement is ${(100-wallPct).toFixed(1)}% and the launch wall is ${wallPct.toFixed(1)}%.`;
+  }
+  document.getElementById('roof-insight').innerHTML = msg;
+}
+
+[slB, slN, slBs].forEach(el => el.addEventListener('input', () => {
+  document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+  updateRoofline();
+}));
+document.querySelectorAll('.preset-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    slB.value = btn.dataset.b;
+    slN.value = btn.dataset.n;
+    slBs.value = btn.dataset.bs;
+    updateRoofline();
+  });
+});
+updateRoofline();
+
+// --- TAB 3: Certified LM-Head Pareto Explorer ---
+const LM_POINTS = [
+  { id: 'q8_g64', label: 'Q8/g64', sub: 'Hölder L1', mb: 556.2, tpot: 7.941, fb: 0.0, fbRaw: '0 / 896 steps', cls: '', note: '<b>Old default baseline:</b> the Hölder (L∞·L1) bound has zero fallbacks, but at 8-bit it occupies 556.2 MB of resident memory, 127 MB more than Q6/g64.' },
+  { id: 'q6_g64', label: 'Q6/g64 ★', sub: 'default optimal L2', mb: 429.1, tpot: 7.831, fb: 0.0, fbRaw: '0 / 1,920 steps', cls: 'opt', note: '<b>The one global Pareto sweet spot (now the default):</b> the Cauchy-Schwarz L2·L2 bound tightens the error by 1.73×, saving <b>127.1 MB</b> of memory and traffic, with <b>0/1,920 fallbacks</b> and 384/384 bit-identity!' },
+  { id: 'q6_g128', label: 'Q6/g128', sub: 'L2 slightly looser', mb: 405.3, tpot: 7.847, fb: 1.7, fbRaw: '15 / 896 steps', cls: '', note: '<b>Just past the critical point:</b> once groups grow to 128, activation outliers pollute wider groups, 1.7% fallbacks appear, and end to end it is slightly slower than Q6/g64.' },
+  { id: 'q5_g32', label: 'Q5/g32', sub: 'fallback begins', mb: 413.2, tpot: 8.009, fb: 13.8, fbRaw: '124 / 896 steps', cls: 'cliff', note: '<b>Onto the cliff slope:</b> at 5-bit the quantization step doubles, and even shrunk to g32, 13.8% of steps trigger a full BF16 recompute — slower than Q8.' },
+  { id: 'q5_g64', label: 'Q5/g64', sub: 'fallback 26%', mb: 365.5, tpot: 8.177, fb: 25.9, fbRaw: '232 / 896 steps', cls: 'cliff', note: '<b>A quarter of the steps fall back:</b> 1 in every 4 tokens has to read that 1.02 GB of BF16 weights an extra time — not worth it.' },
+  { id: 'q4_g32', label: 'Q4/g32', sub: 'collapse 89%', mb: 349.6, tpot: 8.967, fb: 89.1, fbRaw: '570 / 640 steps', cls: 'cliff', note: '<b>The certified bound fails outright:</b> at 4-bit the error interval is too wide, survivors exceed the 1,024 limit on almost every step, and 89.1% fall back to full BF16.' },
+  { id: 'q4_g64', label: 'Q4/g64', sub: 'collapse 94%', mb: 302.0, tpot: 8.997, fb: 93.8, fbRaw: '600 / 640 steps', cls: 'cliff', note: '<b>Backward, +1.17 ms slower:</b> nearly every step reads 302 MB of screening weights and then re-reads 1,017 MB of BF16 — rigorous proof of why 6-bit is the physical lower bound for lossless certification.' },
+];
+
+const lmGrid = document.getElementById('lm-grid');
+function selectLm(idx) {
+  document.querySelectorAll('.lm-pill').forEach((el, i) => el.classList.toggle('active', i === idx));
+  const d = LM_POINTS[idx];
+  document.getElementById('lm-mb').textContent = d.mb.toFixed(1) + ' MB';
+  document.getElementById('lm-tpot').textContent = d.tpot.toFixed(3) + ' ms';
+  document.getElementById('lm-fb').textContent = d.fb.toFixed(1) + '%';
+  document.getElementById('lm-fb-box').className = d.fb > 5 ? 'kpi warn' : 'kpi';
+  const savePct = (1 - d.mb / 1017.1) * 100;
+  document.getElementById('lm-save').textContent = `${d.mb.toFixed(1)} MB (saves ${savePct.toFixed(1)}% vs BF16)`;
+  document.getElementById('m-mem').style.width = (d.mb / 1017.1 * 100).toFixed(1) + '%';
+  document.getElementById('lm-fb-raw').textContent = d.fbRaw;
+  document.getElementById('m-fb').style.width = Math.max(d.fb, d.fb > 0 ? 2 : 0) + '%';
+  document.getElementById('lm-note').innerHTML = d.note;
+}
+
+LM_POINTS.forEach((d, idx) => {
+  const b = document.createElement('button');
+  b.className = 'lm-pill ' + d.cls;
+  b.innerHTML = `<strong>${d.label}</strong><small>${d.sub}</small>`;
+  b.addEventListener('click', () => selectLm(idx));
+  lmGrid.appendChild(b);
+});
+selectLm(1);
+</script>
+</body>
+</html>
