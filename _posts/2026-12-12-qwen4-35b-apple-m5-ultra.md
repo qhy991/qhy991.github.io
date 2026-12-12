@@ -1,7 +1,7 @@
 ---
 layout: post
 title: "把 35B 混合 MoE 压到 214 tok/s：一台 Mac 上的四场系统破案"
-date: 2026-12-12 09:00:00 +0800
+date: 2026-12-12 08:00:00 +0800
 author: Haiyan Qin
 tags: [ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Qwen4]
 reading_time: 14
@@ -224,6 +224,35 @@ $$T(B) = 2.56\,\text{ms} + \frac{B}{987.1\,\text{GB/s}}$$
 | **APXInf Default-Lossless** | **7.84 ms (127.5)** | **8.36 ms (119.6)** | **8.40 ms (119.0)** | 61.4 / 68.6 GB | **384/384 比特一致，0 回退** |
 | `q4_moe_q8_dense`（可选） | **6.09 ms (164.3)** | **6.49 ms (154.0)** | **6.82 ms (146.7)** | 43.1 / 50.1 GB | KL 0.075，6/6 语义通过 |
 | `q4_ultra`（可选） | **4.67 ms (214.4)** | **5.24 ms (191.0)** | **5.41 ms (184.7)** | 41.7 / 48.7 GB | KL 0.371，6/6 语义通过 |
+
+### 按你的 Mac 内存选命令（48 GB / 64 GB / 96 GB+）
+
+Qwen4-35B-A3B-FP8 带了一张 **20.48 GB** 的主机侧 Per-Layer Embedding（PLE）表，即使把全部活跃权重量化到 4-bit，最低峰值显存也在 **41.7 GB** 左右（32–36 GB 内存的 Mac 会触发换页）。不同统一内存配置直接抄对应命令即可：
+
+| 你的 Mac 统一内存 | 推荐档位 | 实测峰值内存（1K / 4K / 16K） | 适用场景 |
+|---|---|---:|---|
+| **48 GB**（如 M5 / M4 Pro 48 GB） | `QWEN4_DENSE_QUANT=q4_ultra` | **41.7 / 43.6 / 48.7 GB** | 短中上下文（建议 ≤ 4K，关闭重度后台应用） |
+| **64 GB**（如 M4 Max 64 GB） | `QWEN4_DENSE_QUANT=q4_moe_q8_dense` | **43.1 / 45.1 / 50.1 GB** | 164 tok/s 高保真主力档（或换 `q4_ultra` 冲 214 tok/s 至 64K） |
+| **96 GB+**（如 M5 Ultra 96 GB / M4 Max 128 GB） | **默认无损**（不设环境变量） | **61.4 / 63.5 / 68.6 GB**（64K 69.8 GB） | 127.5 tok/s、384/384 比特一致跑满 64K 零换页 |
+
+```sh
+# 48 GB Mac（短中上下文 ≤ 4K，214.4 tok/s @ M5 Ultra）：
+QWEN4_DENSE_QUANT=q4_ultra ./target/release/apxinf generate \
+  --model /path/to/Qwen4-35B-A3B-FP8 --model-name metal_qwen4 --device metal --greedy \
+  --max-tokens 256 --prompt '用一句话解释 Roofline 内存带宽墙。'
+
+# 64 GB Mac（高保真 164.3 tok/s，KL 仅 0.075）：
+QWEN4_DENSE_QUANT=q4_moe_q8_dense ./target/release/apxinf generate \
+  --model /path/to/Qwen4-35B-A3B-FP8 --model-name metal_qwen4 --device metal --greedy \
+  --max-tokens 256 --prompt '用一句话解释 Roofline 内存带宽墙。'
+
+# 96 GB+ Mac（开箱即用无损 127.5 tok/s，384/384 比特一致，64K 零换页）：
+./target/release/apxinf generate \
+  --model /path/to/Qwen4-35B-A3B-FP8 --model-name metal_qwen4 --device metal --greedy \
+  --max-tokens 256 --prompt '用一句话解释 Roofline 内存带宽墙。'
+```
+
+*(如果你的机器是 **36–48 GB** 统一内存、又想要默认无损 BF16 外加 128K–320K 长上下文，可以看姊妹篇 [Inkling-2-Mini：如何在 19.6 GB 内存里打破 M5 Ultra 的单 token 带宽物理上限](/2026/12/12/inkling2-26b-breaking-dram-roofline/)。)*
 
 最后把边界说清楚：
 
