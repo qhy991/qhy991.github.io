@@ -906,6 +906,30 @@ h2 em {
     transform: translate(4px, -4px);
 }
 
+.update-langs {
+    display: flex;
+    gap: 16px;
+    margin: 10px 0 0;
+}
+
+.update-langs a {
+    padding-bottom: 2px;
+    border-bottom: 1px solid var(--line);
+    color: var(--muted);
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 160ms ease, border-color 160ms ease;
+}
+
+.update-langs a:hover {
+    border-bottom-color: var(--ink);
+    color: var(--ink);
+}
+
 .contact-section {
     position: relative;
     overflow: hidden;

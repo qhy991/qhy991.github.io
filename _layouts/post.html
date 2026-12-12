@@ -6,6 +6,7 @@
     <meta name="theme-color" content="#0a0d0f">
     <meta name="description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | escape }}">
     <link rel="canonical" href="{{ page.url | absolute_url }}">
+    {% if page.translation %}<link rel="alternate" hreflang="{% if page.lang == 'en' %}zh{% else %}en{% endif %}" href="{{ page.translation | absolute_url }}">{% endif %}
     <meta property="og:type" content="article">
     <meta property="og:title" content="{{ page.title | escape }} — Haiyan Qin">
     <meta property="og:description" content="{{ page.excerpt | default: site.description | strip_html | strip_newlines | escape }}">
@@ -49,7 +50,7 @@
                 <p class="section-index">TECHNICAL NOTE</p>
                 <h1>{{ page.title }}</h1>
                 {% if page.excerpt %}<p class="post-deck">{{ page.excerpt }}</p>{% endif %}
-                <div class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>{% if page.author %}<span>{{ page.author }}</span>{% endif %}{% if page.reading_time %}<span>{{ page.reading_time }} min read</span>{% endif %}</div>
+                <div class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>{% if page.author %}<span>{{ page.author }}</span>{% endif %}{% if page.reading_time %}<span>{{ page.reading_time }} min read</span>{% endif %}{% if page.translation %}<span><a class="text-link" href="{{ page.translation | relative_url }}">{% if page.lang == 'en' %}阅读中文版{% else %}Read in English{% endif %} <span aria-hidden="true">↗</span></a></span>{% endif %}</div>
                 {% if page.tags %}<div class="tag-list">{% for tag in page.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>{% endif %}
             </div>
             {% if page.cover_image %}<img class="post-cover" src="{{ page.cover_image | relative_url }}" alt="Cover image for {{ page.title | escape }}">{% endif %}

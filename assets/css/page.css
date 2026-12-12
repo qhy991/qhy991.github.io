@@ -763,6 +763,17 @@
     border-color: var(--paper);
 }
 
+.featured-actions {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.featured-post + .featured-post {
+    margin-top: 16px;
+}
+
 .post-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
