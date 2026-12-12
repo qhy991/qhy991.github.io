@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675" width="1200" height="675" role="img" aria-label="Qwen4-35B-A3B-FP8 on Apple M5 Ultra: 127.5 tok/s lossless and 214.4 tok/s quantized">
+  <defs>
+    <pattern id="dotgrid" width="22" height="22" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1" fill="#ffffff" fill-opacity="0.09"/>
+    </pattern>
+  </defs>
+
+  <!-- Dark Swiss-brutalist cover canvas -->
+  <rect width="1200" height="675" fill="#0a0d0f"/>
+  <rect width="1200" height="675" fill="url(#dotgrid)"/>
+
+  <!-- Top kicker bar -->
+  <rect x="52" y="48" width="1096" height="44" fill="#151a1d" stroke="#2f373b" stroke-width="1.2"/>
+  <circle cx="78" cy="70" r="6" fill="#c5ff55"/>
+  <text x="98" y="75" font-family="Space Mono, ui-monospace, monospace" font-size="15" font-weight="700" fill="#f3f1e9" letter-spacing="1.4">APPLE M5 ULTRA · 80-CORE METAL 4 · 96 GB UNIFIED</text>
+  <text x="1126" y="75" text-anchor="end" font-family="Space Mono, ui-monospace, monospace" font-size="14" fill="#78d8ff">QWEN4-35B-A3B-FP8</text>
+
+  <!-- Left hero typography -->
+  <text x="54" y="170" font-family="Instrument Sans, -apple-system, BlinkMacSystemFont, sans-serif" font-size="56" font-weight="700" fill="#f3f1e9" letter-spacing="-1.8">35B MoE at</text>
+  <text x="54" y="246" font-family="Space Mono, ui-monospace, monospace" font-size="78" font-weight="700" fill="#c5ff55" letter-spacing="-3">214.4 tok/s</text>
+  <text x="54" y="294" font-family="Space Mono, ui-monospace, monospace" font-size="22" fill="#78d8ff">127.5 tok/s bit-exact lossless (384/384)</text>
+
+  <!-- Equation badge -->
+  <rect x="54" y="330" width="520" height="72" fill="#151a1d" stroke="#c5ff55" stroke-width="1.5"/>
+  <text x="74" y="357" font-family="Space Mono, ui-monospace, monospace" font-size="12" fill="#9da39e" letter-spacing="1">EMPIRICAL THREE-LANE ROOFLINE LAW · R² = 0.99999</text>
+  <text x="74" y="388" font-family="Space Mono, ui-monospace, monospace" font-size="23" font-weight="700" fill="#f3f1e9">T(B) = <tspan fill="#ff795e">2.56 ms</tspan> + B / <tspan fill="#c5ff55">987 GB/s</tspan></text>
+
+  <!-- Four mini detective badges -->
+  <g font-family="Space Mono, ui-monospace, monospace" font-size="13">
+    <rect x="54" y="428" width="252" height="82" fill="#151a1d" stroke="#2f373b" stroke-width="1.2"/>
+    <text x="70" y="454" fill="#ff795e" font-weight="700">01 / ASYNC MIRAGE</text>
+    <text x="70" y="479" fill="#d4d7d2">4.1 ms was GPU</text>
+    <text x="70" y="498" fill="#d4d7d2">backpressure, not CPU</text>
+
+    <rect x="322" y="428" width="252" height="82" fill="#151a1d" stroke="#2f373b" stroke-width="1.2"/>
+    <text x="338" y="454" fill="#78d8ff" font-weight="700">02 / DOUBLE SYNC</text>
+    <text x="338" y="479" fill="#d4d7d2">scalar_read: 51 µs → 1 µs</text>
+    <text x="338" y="498" fill="#d4d7d2">removed 2nd round-trip</text>
+
+    <rect x="54" y="526" width="252" height="82" fill="#151a1d" stroke="#2f373b" stroke-width="1.2"/>
+    <text x="70" y="552" fill="#c5ff55" font-weight="700">03 / Q6 L2 CERT</text>
+    <text x="70" y="577" fill="#d4d7d2">lm_head 1.02 GB → 429 MB</text>
+    <text x="70" y="596" fill="#d4d7d2">0/1920 fallbacks, exact</text>
+
+    <rect x="322" y="526" width="252" height="82" fill="#151a1d" stroke="#2f373b" stroke-width="1.2"/>
+    <text x="338" y="552" fill="#ff795e" font-weight="700">04 / LAUNCH WALL</text>
+    <text x="338" y="577" fill="#d4d7d2">55% of 4.67 ms step is</text>
+    <text x="338" y="596" fill="#d4d7d2">fixed 2.56 ms dispatch</text>
+  </g>
+
+  <!-- Right side: crisp linear roofline plot card -->
+  <rect x="612" y="132" width="536" height="476" fill="#f3f1e9" stroke="#f3f1e9" stroke-width="1.5"/>
+  <rect x="612" y="132" width="536" height="42" fill="#0a0d0f"/>
+  <text x="632" y="159" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#c5ff55" letter-spacing="1">DECODE LATENCY VS. ACTIVE BYTES (B=1, 1K)</text>
+
+  <!-- Plot axes inside card: x in [672, 1110] for B in [0, 6.0 GB]; y in [530, 210] for T in [0, 9.5 ms] -->
+  <!-- Fixed 2.56 ms floor band: y = 530 - (2.56/9.5)*320 = 443.8 -->
+  <rect x="672" y="444" width="438" height="86" fill="#ff795e" fill-opacity="0.22"/>
+  <line x1="672" y1="444" x2="1110" y2="444" stroke="#ff795e" stroke-width="2" stroke-dasharray="6,5"/>
+  <text x="684" y="484" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#a8321b">2.56 ms FIXED DISPATCH FLOOR</text>
+  <text x="684" y="505" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" fill="#555b58">~560 launches × 3.61 µs + 0.53 ms sync/tail</text>
+
+  <!-- Grid lines -->
+  <g stroke="#0a0d0f" stroke-opacity="0.12" stroke-width="1">
+    <line x1="672" y1="362" x2="1110" y2="362"/>
+    <line x1="672" y1="278" x2="1110" y2="278"/>
+    <line x1="818" y1="205" x2="818" y2="530"/>
+    <line x1="964" y1="205" x2="964" y2="530"/>
+  </g>
+  <!-- Axes -->
+  <line x1="672" y1="205" x2="672" y2="530" stroke="#0a0d0f" stroke-width="2"/>
+  <line x1="672" y1="530" x2="1110" y2="530" stroke="#0a0d0f" stroke-width="2"/>
+
+  <!-- Fitted line from B=0 (672, 444) to B=5.6 (1081, 253) -->
+  <line x1="672" y1="444" x2="1095" y2="246" stroke="#0a0d0f" stroke-width="3.2"/>
+
+  <!-- 3 Data points:
+       q4_ultra: B=2.077 -> x=672+(2.077/6)*438=823.6, T=4.665 -> y=530-(4.665/9.5)*320=372.9
+       q4_moe_q8_dense: B=3.493 -> x=927.0, T=6.087 -> y=325.0
+       Default-Lossless: B=5.215 -> x=1052.7, T=7.844 -> y=265.8 -->
+  <circle cx="824" cy="373" r="9" fill="#0a0d0f" stroke="#78d8ff" stroke-width="4"/>
+  <circle cx="927" cy="325" r="9" fill="#0a0d0f" stroke="#78d8ff" stroke-width="4"/>
+  <circle cx="1053" cy="266" r="10" fill="#0a0d0f" stroke="#c5ff55" stroke-width="4.5"/>
+
+  <!-- Point labels -->
+  <g font-family="Space Mono, ui-monospace, monospace" font-weight="700">
+    <rect x="836" y="382" width="160" height="44" fill="#0a0d0f"/>
+    <text x="846" y="400" font-size="12" fill="#78d8ff">q4_ultra · 4.67 ms</text>
+    <text x="846" y="417" font-size="11.5" fill="#f3f1e9">2.08 GB · 214.4 t/s</text>
+
+    <rect x="708" y="280" width="186" height="44" fill="#0a0d0f"/>
+    <text x="718" y="298" font-size="12" fill="#78d8ff">q4_moe_q8 · 6.09 ms</text>
+    <text x="718" y="315" font-size="11.5" fill="#f3f1e9">3.49 GB · 164.3 t/s</text>
+
+    <rect x="916" y="196" width="194" height="46" fill="#0a0d0f"/>
+    <text x="926" y="215" font-size="12.5" fill="#c5ff55">LOSSLESS · 7.84 ms</text>
+    <text x="926" y="233" font-size="11.5" fill="#f3f1e9">5.22 GB · 127.5 t/s</text>
+  </g>
+
+  <!-- Axis ticks -->
+  <g font-family="Space Mono, ui-monospace, monospace" font-size="12" fill="#0a0d0f">
+    <text x="672" y="552" text-anchor="middle">0</text>
+    <text x="818" y="552" text-anchor="middle">2 GB</text>
+    <text x="964" y="552" text-anchor="middle">4 GB</text>
+    <text x="1102" y="552" text-anchor="middle">6 GB</text>
+    <text x="891" y="582" text-anchor="middle" font-weight="700">ACTIVE BYTES PER TOKEN</text>
+    <text x="660" y="534" text-anchor="end">0</text>
+    <text x="660" y="366" text-anchor="end">5 ms</text>
+    <text x="660" y="282" text-anchor="end">7.5</text>
+  </g>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430" role="img" aria-label="Certified Q6 g64 Cauchy-Schwarz L2 LM-head screening mechanism and bit-width fallback cliff">
+  <rect width="1040" height="430" fill="#f3f1e9" stroke="#0a0d0f" stroke-width="2"/>
+  <rect width="1040" height="44" fill="#0a0d0f"/>
+  <text x="22" y="28" font-family="Space Mono, ui-monospace, monospace" font-size="14" font-weight="700" fill="#c5ff55" letter-spacing="1">CASE 03 · CERTIFIED Q6/g64 CAUCHY-SCHWARZ L2 LM-HEAD SCREEN</text>
+  <text x="1018" y="28" text-anchor="end" font-family="Space Mono, ui-monospace, monospace" font-size="12" fill="#78d8ff">248,320 VOCAB · 0/1,920 FALLBACKS</text>
+
+  <!-- Left panel: Mechanism diagram -->
+  <rect x="24" y="64" width="468" height="342" fill="#e9e5da" stroke="#0a0d0f" stroke-width="1.5"/>
+  <text x="42" y="92" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#0a0d0f">两步证明严格 argmax（数学无损）</text>
+
+  <!-- Step 1 box -->
+  <rect x="42" y="108" width="432" height="82" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+  <rect x="42" y="108" width="62" height="82" fill="#0a0d0f"/>
+  <text x="73" y="154" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="18" font-weight="700" fill="#c5ff55">01</text>
+  <text x="120" y="132" font-family="Space Mono, ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#0a0d0f">Q6/g64 粗筛全词表（429.1 MB）</text>
+  <text x="120" y="154" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" fill="#555b58">每行算量化内积 ŷᵢ + 柯西-施瓦茨上界：</text>
+  <text x="120" y="176" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0f5e56">boundᵢ = Σ_g ‖eᵢ,g‖₂ · ‖x_g‖₂</text>
+
+  <!-- Arrow down -->
+  <line x1="258" y1="190" x2="258" y2="216" stroke="#0a0d0f" stroke-width="2"/>
+  <polygon points="252,210 264,210 258,220" fill="#0a0d0f"/>
+
+  <!-- Step 2 box -->
+  <rect x="42" y="220" width="432" height="82" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+  <rect x="42" y="220" width="62" height="82" fill="#c5ff55" stroke="#0a0d0f" stroke-width="1"/>
+  <text x="73" y="266" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="18" font-weight="700" fill="#0a0d0f">02</text>
+  <text x="120" y="244" font-family="Space Mono, ui-monospace, monospace" font-size="12.5" font-weight="700" fill="#0a0d0f">幸存者精算（仅 1~几行读 BF16）</text>
+  <text x="120" y="266" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" fill="#555b58">凡满足 ŷᵢ + boundᵢ &lt; best_lower 的行</text>
+  <text x="120" y="288" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">数学上不可能成为 argmax → 直接淘汰！</text>
+
+  <!-- Summary pill -->
+  <rect x="42" y="320" width="432" height="68" fill="#0a0d0f"/>
+  <text x="60" y="346" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#c5ff55">BF16 全量 1,017 MB → Q8 556 MB → Q6/g64 L2 429 MB</text>
+  <text x="60" y="370" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" fill="#f3f1e9">少读 58% 权重，384/384 比特一致，0/1,920 回退</text>
+
+  <!-- Right panel: Measured Pareto Cliff (X: 556 -> 302 MB, Y: 7.6 -> 9.2 ms) -->
+  <rect x="514" y="64" width="502" height="342" fill="#ffffff" stroke="#0a0d0f" stroke-width="1.5"/>
+  <text x="534" y="92" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#0a0d0f">实测位宽扫描：为什么 6-bit 是唯一甜点？</text>
+
+  <!-- Plot area: x in [572, 984] for MB in [580 -> 280] (left=bigger, right=smaller), y in [346, 126] for TPOT in [7.6, 9.2] -->
+  <g stroke="#0a0d0f" stroke-opacity="0.1" stroke-width="1">
+    <line x1="572" y1="291" x2="984" y2="291"/>
+    <line x1="572" y1="236" x2="984" y2="236"/>
+    <line x1="572" y1="181" x2="984" y2="181"/>
+  </g>
+  <line x1="572" y1="120" x2="572" y2="346" stroke="#0a0d0f" stroke-width="1.8"/>
+  <line x1="572" y1="346" x2="984" y2="346" stroke="#0a0d0f" stroke-width="1.8"/>
+
+  <!-- Mapping: x(mb) = 572 + (580 - mb)/300 * 412; y(t) = 346 - (t - 7.6)/1.6 * 220
+       Q8/g64 (556.2, 7.941): x=605, y=299
+       Q6/g64 L2 (429.1, 7.831): x=779, y=314
+       Q6/g128 (405.3, 7.847): x=812, y=312
+       Q5/g32 (413.2, 8.009): x=801, y=290
+       Q5/g64 (365.5, 8.177): x=867, y=267
+       Q4/g32 (349.6, 8.967): x=888, y=158
+       Q4/g64 (302.0, 8.997): x=954, y=154 -->
+  <polyline points="605,299 779,314 867,267 954,154" fill="none" stroke="#0a0d0f" stroke-width="2.2" stroke-dasharray="5,4"/>
+
+  <!-- Cliff zone highlight -->
+  <rect x="850" y="122" width="134" height="224" fill="#ff795e" fill-opacity="0.14"/>
+  <text x="917" y="138" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#a8321b">回退悬崖区</text>
+
+  <!-- Points -->
+  <circle cx="605" cy="299" r="6.5" fill="#46648c" stroke="#0a0d0f" stroke-width="1.2"/>
+  <circle cx="812" cy="312" r="6" fill="#78d8ff" stroke="#0a0d0f" stroke-width="1.2"/>
+  <circle cx="801" cy="290" r="6" fill="#e69f00" stroke="#0a0d0f" stroke-width="1.2"/>
+  <circle cx="867" cy="267" r="6.5" fill="#e69f00" stroke="#0a0d0f" stroke-width="1.2"/>
+  <circle cx="888" cy="158" r="6.5" fill="#ff795e" stroke="#0a0d0f" stroke-width="1.2"/>
+  <circle cx="954" cy="154" r="6.5" fill="#ff795e" stroke="#0a0d0f" stroke-width="1.2"/>
+
+  <!-- Hero Q6/g64 L2 star/ring -->
+  <circle cx="779" cy="314" r="10.5" fill="#c5ff55" stroke="#0a0d0f" stroke-width="2.2"/>
+
+  <!-- Labels -->
+  <g font-family="Space Mono, ui-monospace, monospace" font-size="10.5">
+    <text x="586" y="281" fill="#0a0d0f" font-weight="700">Q8/g64 (L1)</text>
+    <text x="586" y="294" fill="#555b58">556 MB · 7.94 ms</text>
+
+    <rect x="606" y="317" width="158" height="26" fill="#0a0d0f"/>
+    <text x="685" y="334" text-anchor="middle" fill="#c5ff55" font-weight="700">Q6/g64 L2 · 7.83 ms</text>
+
+    <text x="818" y="334" fill="#0f5e56">Q6/g128 (1.7% fb)</text>
+    <text x="692" y="278" fill="#9a5c00">Q5/g32 (13.8% fb)</text>
+    <text x="875" y="264" fill="#9a5c00">Q5/g64</text>
+    <text x="875" y="278" fill="#9a5c00">25.9% fb</text>
+
+    <text x="742" y="160" fill="#a8321b" font-weight="700">Q4/g32 · 89.1% fb</text>
+    <text x="870" y="180" fill="#a8321b" font-weight="700">Q4/g64 · 93.8% fb</text>
+  </g>
+
+  <!-- Axis labels -->
+  <g font-family="Space Mono, ui-monospace, monospace" font-size="11" fill="#0a0d0f">
+    <text x="605" y="366" text-anchor="middle">556 MB</text>
+    <text x="779" y="366" text-anchor="middle" font-weight="700">429 MB</text>
+    <text x="954" y="366" text-anchor="middle">302 MB</text>
+    <text x="778" y="390" text-anchor="middle" font-weight="700">LM-HEAD SCREEN FOOTPRINT (越往右越省内存)</text>
+    <text x="564" y="350" text-anchor="end">7.6</text>
+    <text x="564" y="295" text-anchor="end">8.0</text>
+    <text x="564" y="240" text-anchor="end">8.4</text>
+    <text x="564" y="185" text-anchor="end">8.8</text>
+  </g>
+</svg>

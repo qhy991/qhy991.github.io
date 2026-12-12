@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 430" width="1040" height="430" role="img" aria-label="CPU and GPU timeline explaining async_eval backpressure and the hidden 51 microsecond double-sync">
+  <rect width="1040" height="430" fill="#f3f1e9" stroke="#0a0d0f" stroke-width="2"/>
+  <rect width="1040" height="44" fill="#0a0d0f"/>
+  <text x="22" y="28" font-family="Space Mono, ui-monospace, monospace" font-size="14" font-weight="700" fill="#c5ff55" letter-spacing="1">CASE 01 &amp; 02 · CPU / GPU EXECUTION TIMELINE (M5 ULTRA, q4_ultra)</text>
+  <text x="1018" y="28" text-anchor="end" font-family="Space Mono, ui-monospace, monospace" font-size="12" fill="#9da39e">MEASURED WALL TIME</text>
+
+  <!-- Scenario A: No mid-step async_eval (6.00 ms) -->
+  <text x="24" y="80" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#a8321b">A. 删掉 18 次 async_eval（w0_e0_single）→ 6.00 ms（反而慢了 +1.05 ms！）</text>
+  <text x="24" y="108" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">CPU</text>
+  <text x="24" y="144" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">GPU</text>
+
+  <!-- CPU builds all 40 layers (~1.1 ms = 165px), then waits for GPU (~4.9 ms) -->
+  <rect x="74" y="92" width="165" height="24" fill="#0a0d0f"/>
+  <text x="156" y="108" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="11" fill="#f3f1e9">Trace 40L (~1.05 ms)</text>
+  <rect x="239" y="92" width="686" height="24" fill="#e9e5da" stroke="#0a0d0f" stroke-width="1" stroke-dasharray="4,3"/>
+  <text x="582" y="108" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="11" fill="#555b58">eval_wait — CPU blocked waiting for GPU</text>
+
+  <!-- GPU sits IDLE for 1.05 ms, then executes 40 layers -->
+  <rect x="74" y="126" width="165" height="26" fill="#ff795e" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="156" y="143" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="11" font-weight="700" fill="#0a0d0f">GPU IDLE +1.05 ms</text>
+  <rect x="239" y="126" width="686" height="26" fill="#78d8ff" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="582" y="143" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">Metal GPU executes all 40 layers + lm_head (~4.95 ms)</text>
+  <text x="935" y="143" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#a8321b">6.00 ms</text>
+
+  <line x1="24" y1="176" x2="1016" y2="176" stroke="#0a0d0f" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- Scenario B: Pipelined async_eval + old double-sync (5.06 ms) -->
+  <text x="24" y="206" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#0a0d0f">B. 流水线 async_eval + 原版 .to_i32_scalar() → 5.06 ms（结尾藏着一次 51 µs 二次往返）</text>
+  <text x="24" y="234" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">CPU</text>
+  <text x="24" y="270" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">GPU</text>
+
+  <!-- CPU traces early chunks, then hits MLX in-flight backpressure -->
+  <rect x="74" y="218" width="46" height="24" fill="#0a0d0f"/>
+  <rect x="120" y="218" width="320" height="24" fill="#c5ff55" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="280" y="234" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0a0d0f">18 × async_eval（反压等待 GPU，2.26 ms）</text>
+  <rect x="440" y="218" width="290" height="24" fill="#e9e5da" stroke="#0a0d0f" stroke-width="1"/>
+  <text x="585" y="234" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="10.5" fill="#555b58">eval + sync (2.15 ms)</text>
+  <!-- Hidden 2nd sync -->
+  <rect x="730" y="218" width="46" height="24" fill="#ff795e" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="786" y="234" font-family="Space Mono, ui-monospace, monospace" font-size="11" font-weight="700" fill="#a8321b">← cast+eval+sync (+51 µs)</text>
+
+  <!-- GPU starts almost immediately! -->
+  <rect x="74" y="252" width="28" height="26" fill="#e9e5da" stroke="#0a0d0f" stroke-width="1"/>
+  <rect x="102" y="252" width="628" height="26" fill="#78d8ff" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="416" y="269" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">GPU 提前开工，几乎零空泡（40 layers + lm_head）</text>
+  <rect x="730" y="252" width="46" height="26" fill="#ff795e" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="753" y="269" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="10" font-weight="700" fill="#0a0d0f">2nd</text>
+  <text x="788" y="269" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">5.06 ms</text>
+
+  <line x1="24" y1="302" x2="1016" y2="302" stroke="#0a0d0f" stroke-opacity="0.18" stroke-width="1"/>
+
+  <!-- Scenario C: eval_nosync + to_i32_scalar_ready (4.96 ms -> 4.67 ms after kernel wins) -->
+  <text x="24" y="332" font-family="Space Mono, ui-monospace, monospace" font-size="13" font-weight="700" fill="#0f5e56">C. 修复后：eval_nosync + to_i32_scalar_ready() → scalar_read 从 51 µs 降到 1 µs</text>
+  <text x="24" y="360" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">CPU</text>
+  <text x="24" y="396" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0a0d0f">GPU</text>
+
+  <rect x="74" y="344" width="46" height="24" fill="#0a0d0f"/>
+  <rect x="120" y="344" width="320" height="24" fill="#c5ff55" stroke="#0a0d0f" stroke-width="1.2"/>
+  <text x="280" y="360" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="10.5" font-weight="700" fill="#0a0d0f">18 × async_eval（精准喂饱 GPU 队列）</text>
+  <rect x="440" y="344" width="276" height="24" fill="#e9e5da" stroke="#0a0d0f" stroke-width="1"/>
+  <text x="578" y="360" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="10.5" fill="#555b58">eval_nosync → 直接读 4B 标量 (1 µs)</text>
+  <rect x="716" y="344" width="8" height="24" fill="#c5ff55" stroke="#0a0d0f" stroke-width="1"/>
+
+  <rect x="74" y="378" width="28" height="26" fill="#e9e5da" stroke="#0a0d0f" stroke-width="1"/>
+  <rect x="102" y="378" width="614" height="26" fill="#c5ff55" stroke="#0a0d0f" stroke-width="1.5"/>
+  <text x="409" y="395" text-anchor="middle" font-family="Space Mono, ui-monospace, monospace" font-size="11.5" font-weight="700" fill="#0a0d0f">单次 GPU 提交直出 token ID（再叠加路由融合 + TN=8 HC → 4.67 ms）</text>
+  <text x="734" y="395" font-family="Space Mono, ui-monospace, monospace" font-size="12" font-weight="700" fill="#0f5e56">-0.10 ms · 100% 比特一致</text>
+</svg>
