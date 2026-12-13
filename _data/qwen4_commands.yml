@@ -1,0 +1,104 @@
+check: |-
+  uname -m
+  sw_vers -productVersion
+  sysctl -n hw.memsize
+  xcrun --find clang++
+  rustc --version
+  cargo --version
+  uv --version
+  df -h "$HOME"
+download_source: |-
+  export WORK="$HOME/qwen4-local"
+  export RAW="$WORK/Qwen4-35B-A3B-FP8"
+  export MODEL="$WORK/qwen4-runtime"
+  export APX_REV=80f1ad39fc163baf057cb2e28df8c4a7b516dd38
+  export HF_REV=7e689cc8aa1658cac9c3186dacd502852f312385
+  mkdir -p "$WORK"
+  cd "$WORK"
+  curl -fL --retry 3 -o apxinf.tar.gz \
+    "https://codeload.github.com/qhy991/apxinf-metal/tar.gz/$APX_REV"
+  tar -xzf apxinf.tar.gz
+  export APX="$WORK/apxinf-metal-$APX_REV"
+build: |-
+  cd "$WORK"
+  uv venv --python 3.12 .venv
+  source .venv/bin/activate
+  uv pip install 'mlx==0.32.4' 'huggingface_hub==2.7.0' 'httpx[socks]'
+  export MLX_ROOT="$(python -c 'from importlib.metadata import distribution; print(distribution("mlx-metal").locate_file("mlx"))')"
+  export DYLD_LIBRARY_PATH="$MLX_ROOT/lib${DYLD_LIBRARY_PATH:+:$DYLD_LIBRARY_PATH}"
+  ls "$MLX_ROOT/include/mlx/version.h" "$MLX_ROOT/lib/libmlx.dylib" "$MLX_ROOT/lib/mlx.metallib"
+  cd "$APX"
+  cargo build --release --locked --features mlx,server --bin apxinf -j 4
+  export BIN="$APX/target/release/apxinf"
+  "$BIN" generate --help
+  "$BIN" serve --help
+download_model: |-
+  hf download Qwen/Qwen4-35B-A3B-FP8 \
+    --revision "$HF_REV" --local-dir "$RAW" \
+    --include 'config.json' --include 'generation_config.json' \
+    --include 'model.safetensors.index.json' --include '*.safetensors' \
+    --include 'tokenizer-compat/*'
+inspect: |-
+  python - <<'PY'
+  import json, os
+  from collections import Counter
+  from pathlib import Path
+
+  root = Path(os.environ['RAW'])
+  config = json.loads((root / 'config.json').read_text())
+  tower = config['text_config']
+  index = json.loads((root / 'model.safetensors.index.json').read_text())
+  print(config['model_type'], tower['num_hidden_layers'], Counter(tower['layer_types']))
+  print('experts:', tower['num_experts_per_tok'], '/', tower['num_experts'])
+  files = set(index['weight_map'].values())
+  print('present / indexed:', sum((root / name).is_file() for name in files), '/', len(files))
+  print('tensor GB:', round(index['metadata']['total_size'] / 1e9, 2))
+  PY
+prepare: |-
+  cd "$WORK"
+  curl -fL https://qhy991.github.io/assets/prepare_qwen4.py -o prepare_qwen4.py
+  less prepare_qwen4.py
+  python prepare_qwen4.py "$RAW" "$MODEL"
+generate: |-
+  "$BIN" generate --model "$MODEL" --model-name metal_qwen4 \
+    --device metal --greedy --max-tokens 96 \
+    --chat-options '{"reasoning_effort":"off"}' \
+    --prompt 'PROMPT_TEXT'
+serve: |-
+  "$BIN" serve --model "$MODEL" --model-name metal_qwen4 \
+    --served-model-name qwen4-local --device metal \
+    --host 127.0.0.1 --port 8000 \
+    --max-input-tokens 4096 --max-output-tokens 512 --log-timing
+health: |-
+  curl -i http://127.0.0.1:8000/health
+  curl -fsS http://127.0.0.1:8000/v1/models
+chat: |-
+  curl -sS --fail-with-body http://127.0.0.1:8000/v1/chat/completions \
+    -H 'Content-Type: application/json' \
+    -d '{
+      "model": "qwen4-local",
+      "messages": [{"role":"user","content":"PROMPT_TEXT"}],
+      "temperature": 0,
+      "max_tokens": 96,
+      "chat_template_kwargs": {"reasoning_effort":"off"}
+    }'
+client: |-
+  import json
+  from urllib.request import Request, urlopen
+
+  payload = {
+      'model': 'qwen4-local',
+      'messages': [{'role': 'user', 'content': 'PROMPT_TEXT'}],
+      'temperature': 0,
+      'max_tokens': 96,
+      'chat_template_kwargs': {'reasoning_effort': 'off'},
+  }
+  request = Request('http://127.0.0.1:8000/v1/chat/completions',
+                    data=json.dumps(payload).encode(),
+                    headers={'Content-Type': 'application/json'})
+  with urlopen(request, timeout=120) as response:
+      result = json.load(response)
+  answer = result['choices'][0]['message']['content']
+  print(answer)
+  if json.loads(answer) != {'fahrenheit': 68}:
+      raise ValueError('Unexpected answer')

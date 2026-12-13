@@ -1,0 +1,6 @@
+<table>
+  <thead><tr>{% if page.lang == 'zh' %}<th>档位</th><th>1K 解码</th><th>4K 解码</th><th>16K 解码</th><th>16K 首 token</th><th>1K / 16K 峰值</th>{% else %}<th>Mode</th><th>1K decode</th><th>4K decode</th><th>16K decode</th><th>16K first token</th><th>1K / 16K peak</th>{% endif %}</tr></thead>
+  <tbody>{% for mode in site.data.qwen4.modes %}
+    <tr><td>{{ mode[page.lang] }}</td><td>{{ mode.rate1 }}</td><td>{{ mode.rate4 }}</td><td>{{ mode.rate16 }}</td><td>{{ mode.first | times: 1000 | round | divided_by: 1000.0 }} s</td><td>{{ mode.peak1 }} / {{ mode.peak16 }} GB</td></tr>{% endfor %}
+  </tbody>
+</table>

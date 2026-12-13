@@ -228,6 +228,8 @@ On an idle Apple M5 Ultra (`applegpu_g17d`, 80 GPU cores, 96 GB, macOS, MLX 0.32
 
 ### Pick a command by your Mac's memory (48 GB / 64 GB / 96 GB+)
 
+For a first installation, start with [Run Qwen4 on one Mac](/2026/12/13/qwen4-35b-a3b-apxinf-en/). The examples here assume a prepared runtime directory. The new guide includes the exact source revision, MLX setup, checkpoint preparation and a local HTTP client.
+
 Qwen4-35B-A3B-FP8 ships a **20.48 GB** host-side Per-Layer Embedding (PLE) table, so even with all active weights quantized to 4-bit the floor for peak memory is around **41.7 GB** (a 32–36 GB Mac will start paging). For each unified-memory configuration, just copy the matching command:
 
 | Your Mac's unified memory | Recommended tier | Measured peak memory (1K / 4K / 16K) | Use case |

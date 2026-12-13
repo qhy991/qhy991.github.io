@@ -1,0 +1,113 @@
+{% assign copy = site.data.qwen4.copy[page.lang] %}
+<div id="q4-lab" aria-label="{{ copy.title }}" role="region">
+  <div class="lab-top"><span>APXINF &nbsp; / &nbsp; M5 ULTRA &nbsp; / &nbsp; 96 GB</span><a href="https://github.com/infinigence/ApxInf/pull/283">{{ copy.source }} ↗</a></div>
+  <div class="lab-controls"><div class="lab-tabs" role="group" aria-label="{{ copy.title }}">
+    <button type="button" aria-pressed="true" data-view="race">{{ copy.race }}</button>
+    <button type="button" aria-pressed="false" data-view="document">{{ copy.doc }}</button>
+  </div><span class="lab-mode">{{ copy.mode }}</span></div>
+  <div id="q4-race">
+    <div class="lab-prompt"><strong>{{ copy.prompt }}</strong><span>{{ site.data.qwen4.replay[page.lang].question }}</span></div>
+    <div class="lanes">{% for lane in site.data.qwen4.modes %}
+      <section class="lane" data-lane="{{ forloop.index0 }}">
+        <div class="lane-kicker"><span>{{ lane[page.lang] }}</span><span>{{ lane.key }}</span></div>
+        <div class="lane-count"><strong>0</strong> tokens</div>
+        <div class="track"><i></i></div>
+        <div class="typing" tabindex="0" aria-label="{{ lane[page.lang] }}"></div>
+      </section>
+    {% endfor %}</div>
+    <div class="transport"><button id="q4-play" type="button">▶ {{ copy.play }}</button><button type="button" id="q4-freeze">{{ copy.freeze }}</button><input type="range" min="0" max="1800" step="1" value="1000" aria-label="{{ copy.time }}"><output>1.000 s</output></div>
+    <p class="lab-foot">{{ copy.disclaimer }}</p>
+  </div>
+  <div id="q4-document" hidden>
+    <div class="lab-question"><h2>{{ copy.howlong }}</h2><div class="lab-total"><b id="q4-saved"></b><span>{{ copy.saved }}</span></div></div>
+    <div class="lab-options"><label for="q4-length">{{ copy.length }}</label><input type="range" id="q4-length" min="32" max="2048" step="32" value="128"><output for="q4-length">128</output></div>
+    <div class="lab-legend"><span>{{ copy.first }}</span><span>{{ copy.remaining }}</span></div>
+    {% for lane in site.data.qwen4.modes %}
+    <div class="timing"><div><strong>{{ lane[page.lang] }}</strong><span></span></div><div class="stacked"><i></i><b></b></div><output></output></div>
+    {% endfor %}
+    <p class="lab-foot">{{ copy.estimate }}</p>
+  </div>
+  <noscript>{{ copy.offline }}</noscript>
+</div>
+<style>
+.post-header:has(#q4-lab){padding:113px 0 38px}.post-header:has(#q4-lab) h1{font-size:clamp(38px,5.1vw,70px);line-height:1.09;letter-spacing:-.05em;margin:16px 0 18px;text-wrap:balance}.post-header:has(#q4-lab) .post-deck{font-size:18px;max-width:850px;line-height:1.55}.post-header:has(#q4-lab) .tag-list{display:none}.post-header:has(#q4-lab) .post-meta{margin-top:15px}
+#q4-lab{--acid:#c5fc67;--sky:#87d3ff;--ash:#a8b7bc;--line:#344249;--mono:ui-monospace,Menlo,Consolas,monospace;width:min(1100px,calc(100% - 40px));margin:30px auto 0;padding:25px 30px 21px;background:#10191e;color:#f4f5eb;border-radius:16px;box-shadow:0 16px 46px #142c3420;font-size:15px;line-height:1.5;font-variant-numeric:tabular-nums;text-align:left}
+#q4-lab [hidden]{display:none!important}#q4-lab button{cursor:pointer;font:inherit;color:inherit;font-weight:600;background:transparent;border:1px solid var(--line);border-radius:8px;min-height:40px;padding:8px 16px}#q4-lab button:hover{border-color:var(--acid)}#q4-lab :focus-visible{outline:2px solid var(--sky);outline-offset:3px}#q4-lab input{accent-color:var(--acid);min-width:0;flex:1;cursor:pointer}
+#q4-lab .lab-top,#q4-lab .lab-controls,#q4-lab .lab-tabs,#q4-lab .lane-kicker,#q4-lab .transport,#q4-lab .lab-options,#q4-lab .lab-question,#q4-lab .lab-legend,#q4-lab .timing>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#q4-lab .lab-top{font:12px/1.4 var(--mono);color:var(--ash);letter-spacing:.06em}#q4-lab a{color:var(--sky);text-decoration:none;letter-spacing:0}#q4-lab a:hover{text-decoration:underline}#q4-lab .lab-controls{margin:20px 0 18px;border-bottom:1px solid var(--line);padding-bottom:17px}#q4-lab .lab-tabs{gap:6px}#q4-lab .lab-tabs button{border-color:transparent}#q4-lab .lab-tabs [aria-pressed=true]{background:#29373e;color:white;border-color:#455761}#q4-lab .lab-mode{color:var(--acid);font-size:13px}
+#q4-lab .lab-prompt{display:flex;align-items:baseline;gap:12px;margin:0 0 20px}#q4-lab .lab-prompt strong{flex:none;color:var(--ash);font-size:13px}#q4-lab .lanes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}#q4-lab .lane{--color:var(--sky);padding:17px;background:#19252b;border:1px solid #2d3c43;border-radius:10px}#q4-lab .lane:nth-child(2){--color:#ffbe7f}#q4-lab .lane:last-child{--color:var(--acid)}#q4-lab .lane-kicker{font-size:14px;font-weight:600;gap:6px;flex-wrap:wrap}#q4-lab .lane-kicker span:last-child{font:11px var(--mono);color:var(--ash)}#q4-lab .lane-count{font:14px var(--mono);color:var(--ash);margin:10px 0}#q4-lab .lane-count strong{font:600 clamp(36px,4.25vw,56px)/1.06 var(--mono);letter-spacing:-.07em;color:var(--color)}#q4-lab .track{height:4px;background:#34434b;border-radius:4px;overflow:hidden}#q4-lab .track i{display:block;height:100%;background:var(--color)}#q4-lab .typing{font-size:14px;line-height:1.65;height:125px;margin-top:16px;overflow:auto;overflow-wrap:anywhere;scrollbar-width:thin;scrollbar-color:#51646e transparent;padding-right:4px;color:#e0e9eb;white-space:pre-line}#q4-lab .typing:after{content:'';width:5px;height:13px;background:var(--color);display:inline-block;margin-left:2px;vertical-align:middle}
+#q4-lab .transport{margin:18px 0 12px}#q4-lab #q4-play{background:var(--acid);color:#14210f;min-width:128px}#q4-lab output{font:14px var(--mono);white-space:nowrap}#q4-lab .lab-foot{font-size:13px;line-height:1.6;color:var(--ash);margin:15px 0 0}#q4-lab .lab-question h2{font-size:clamp(22px,2.6vw,32px);line-height:1.24;font-weight:550;max-width:62%;margin:0;color:inherit;letter-spacing:-.035em}#q4-lab .lab-total{display:grid;text-align:right;color:var(--ash);font-size:13px}#q4-lab .lab-total b{font:600 clamp(24px,3.4vw,40px)/1.25 var(--mono);color:var(--acid);letter-spacing:-.06em}#q4-lab .lab-options{margin:24px 0}#q4-lab .lab-options output{width:4ch;text-align:right}#q4-lab .lab-legend{justify-content:flex-start;color:var(--ash);font-size:12px;gap:20px}#q4-lab .lab-legend span:before{content:'';display:inline-block;width:12px;height:8px;background:var(--sky);margin-right:6px}#q4-lab .lab-legend span+span:before{background:var(--acid)}#q4-lab .timing{display:grid;grid-template-columns:1fr 82px;gap:7px 16px;margin:18px 0;align-items:center}#q4-lab .timing>div:first-child{grid-column:1/-1}#q4-lab .timing span{color:var(--ash);font:12px var(--mono)}#q4-lab .stacked{display:flex;background:#28373f;height:16px;border-radius:3px;overflow:hidden}#q4-lab .stacked i{background:var(--sky)}#q4-lab .stacked b{background:var(--acid)}#q4-lab .timing output{text-align:right;color:var(--acid);font-size:16px}
+@media(max-width:760px){.post-header:has(#q4-lab){padding-top:100px}.post-header:has(#q4-lab) h1{font-size:clamp(33px,7.3vw,48px)}.post-header:has(#q4-lab) .post-deck{font-size:16px}#q4-lab{width:calc(100% - 24px);padding:16px 13px;margin-top:22px;font-size:13px}#q4-lab .lanes{grid-template-columns:1fr;gap:7px}#q4-lab .lane{padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:4px 8px;align-items:center}#q4-lab .lane-count{margin:0;font-size:11px}#q4-lab .lane-count strong{font-size:26px}#q4-lab .typing,#q4-lab .track{grid-column:1/-1}#q4-lab .typing{height:43px;margin-top:3px;font-size:13px}#q4-lab .lane-kicker{justify-content:flex-start;font-size:13px}#q4-lab .lane-kicker span:last-child{font-size:10px}#q4-lab .lab-top{font-size:10px;letter-spacing:0}#q4-lab .lab-controls{margin:12px 0;flex-wrap:wrap;gap:6px;padding-bottom:10px}#q4-lab .lab-prompt{margin-bottom:12px;gap:7px}#q4-lab .lab-mode{font-size:11px}#q4-lab button{font-size:13px;padding:6px 9px}#q4-lab .transport{display:grid;grid-template-columns:1fr auto auto;gap:7px;margin:13px 0 7px}#q4-lab .transport input{grid-row:2;grid-column:1/-1;width:100%}#q4-lab #q4-play{min-width:0}#q4-lab .lab-foot{font-size:12px;margin-top:10px}#q4-lab .lab-question h2{font-size:20px}#q4-lab .lab-total b{font-size:22px}#q4-lab .timing{grid-template-columns:1fr 66px;gap:6px 10px}#q4-lab .timing span{font-size:11px}#q4-lab .timing output{font-size:14px}#q4-lab .lab-options{gap:5px}#q4-lab .lab-total{font-size:11px}}
+</style>
+<script>
+(() => {
+  const lab = document.querySelector('#q4-lab');
+  const copy = {{ copy | jsonify }};
+  const lanes = {{ site.data.qwen4.replay[page.lang].lanes | jsonify }};
+  const modes = {{ site.data.qwen4.modes | jsonify }};
+  const play = lab.querySelector('#q4-play');
+  const clock = lab.querySelector('#q4-race input');
+  const cards = Array.from(lab.querySelectorAll('.lane'));
+  const maxTime = Math.max(...lanes.map(lane=>lane.chunks.at(-1)[0]));
+  const maxTokens = Math.max(...lanes.map(lane=>lane.chunks.length));
+  clock.max = Math.ceil(maxTime);
+  let frame;
+  function render(milliseconds) {
+    clock.value = milliseconds;
+    lab.querySelector('.transport output').textContent = (milliseconds/1000).toFixed(3)+' s';
+    cards.forEach((card,index)=>{
+      const shown = lanes[index].chunks.filter(chunk=>chunk[0]<=milliseconds);
+      card.querySelector('.lane-count strong').textContent = shown.length;
+      card.querySelector('.track i').style.width = `${100*shown.length/maxTokens}%`;
+      const output = card.querySelector('.typing');
+      output.textContent = shown.map(chunk=>chunk[1]).join('').replace(/^#+\s*/gm,'').replace(/\*\*/g,'').replace(/\n{2,}/g,'\n').replace(/^---$/gm,'');
+      output.scrollTop = frame === undefined ? 0 : output.scrollHeight;
+    });
+  }
+  function stop() {
+    cancelAnimationFrame(frame);
+    frame = undefined;
+    play.textContent = '▶ '+copy.play;
+  }
+  play.onclick = () => {
+    if (frame !== undefined) { stop(); return; }
+    play.textContent = 'Ⅱ '+copy.pause;
+    const start = performance.now();
+    function tick(now) {
+      const elapsed = Math.max(0,Math.min(now-start,maxTime));
+      render(elapsed);
+      if (elapsed < maxTime) frame = requestAnimationFrame(tick);
+      else stop();
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  clock.oninput = () => { stop(); render(Number(clock.value)); };
+  lab.querySelector('#q4-freeze').onclick = () => { stop(); render(1000); };
+  const length = lab.querySelector('#q4-length');
+  function estimate() {
+    const count = Number(length.value);
+    const duration = modes.map(mode=>mode.first+(count-1)*mode.step/1000);
+    const maximum = Math.max(...duration);
+    lab.querySelector('.lab-options output').textContent = count;
+    lab.querySelector('#q4-saved').textContent = (duration[0]-duration[2]).toFixed(2)+' s';
+    lab.querySelectorAll('.timing').forEach((row,index)=>{
+      const mode = modes[index];
+      row.querySelector('span').textContent = `${mode.rate16} tok/s · ${mode.peak16} GB`;
+      row.querySelector('i').style.width = `${100*mode.first/maximum}%`;
+      row.querySelector('b').style.width = `${100*(duration[index]-mode.first)/maximum}%`;
+      row.querySelector('output').textContent = duration[index].toFixed(2)+' s';
+    });
+  }
+  length.oninput = estimate;
+  const tabs = lab.querySelectorAll('[data-view]');
+  tabs.forEach(tab=>tab.onclick=()=>{
+    stop();
+    tabs.forEach(button=>button.setAttribute('aria-pressed',String(tab===button)));
+    lab.querySelector('#q4-race').hidden = tab.dataset.view!=='race';
+    lab.querySelector('#q4-document').hidden = tab.dataset.view!=='document';
+    lab.querySelector('.lab-mode').textContent = tab.dataset.view==='race'?copy.mode:copy.projected;
+  });
+  render(1000);
+  estimate();
+})();
+</script>
