@@ -3,7 +3,8 @@ layout: post
 title: "把 35B 混合 MoE 压到 214 tok/s：一台 Mac 上的四场系统破案"
 date: 2026-12-12 08:00:00 +0800
 author: Haiyan Qin
-tags: [ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Qwen4]
+tags: [EngineTailor, ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Qwen4]
+experiment: qwen
 reading_time: 14
 excerpt: "在 Apple M5 Ultra 上把 Qwen4-35B-A3B-FP8 从 56 tok/s 推到 127.5 tok/s（384/384 比特一致）和 214.4 tok/s（4-bit）。四场真实破案：假 CPU 瓶颈、隐形二次同步、柯西-施瓦茨无损词表筛选，以及把三条独立配置钉死在同一条直线上的 2.56 ms 启动墙。"
 cover_image: /assets/blog-qwen4-m5ultra-cover.svg

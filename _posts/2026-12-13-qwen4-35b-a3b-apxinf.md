@@ -3,7 +3,8 @@ layout: post
 title: "一台 Mac，跑出 214.4 token/s 的 Qwen4"
 date: 2026-12-13 10:00:00 +0800
 author: Haiyan Qin
-tags: [Qwen4, ApxInf, MLX, Apple Silicon]
+tags: [EngineTailor, Qwen4, ApxInf, MLX, Apple Silicon]
+experiment: qwen
 reading_time: 12
 excerpt: "Qwen4-35B-A3B 一秒能写多少？读完一份 16K 文档要等多久？先看 ApxInf 在 M5 Ultra 上的三档输出回放，再为自己的 Mac 选配置。214.4 token/s 来自 1K 输入的可选 4-bit 档。"
 cover_image: /assets/blog-qwen4-apxinf-deploy.svg

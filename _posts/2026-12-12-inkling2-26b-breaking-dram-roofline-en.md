@@ -3,7 +3,8 @@ layout: post
 title: "Inkling-2-Mini: Breaking the M5 Ultra Single-Token Bandwidth Wall Inside 19.6 GB"
 date: 2026-12-12 09:00:00 +0800
 author: Haiyan Qin
-tags: [ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Speculative Decoding, Inkling-2]
+tags: [EngineTailor, ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Speculative Decoding, Inkling-2]
+experiment: inkling
 reading_time: 13
 excerpt: "Squeezing a 26.4B looped MoE onto 19.6 GB at 195.8 tok/s of lossless BF16 decode (4/4 bit-exact), 15.8% past the 169.1 tok/s M=1 single-token bandwidth wall. Three measurement-driven fixes: slot_m4 dedup that amortizes one weight read over 8 verify rows, a ported Qwen4 Q6 screen that first ran 27% slower until xstats were hoisted out of the inner loop, and the multi-turn ShortConv fork at character 101 plus the 320K memory cliff."
 cover_image: /assets/blog-inkling2-m5ultra-cover-en.svg

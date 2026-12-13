@@ -1,5 +1,6 @@
 ---
 layout: post
+lang: zh
 title: "EngineTailor：为 Agent 构造最小但完整的推理引擎"
 date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin

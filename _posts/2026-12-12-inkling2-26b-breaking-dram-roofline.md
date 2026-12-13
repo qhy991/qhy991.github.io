@@ -3,7 +3,8 @@ layout: post
 title: "Inkling-2-Mini：如何在 19.6 GB 内存里打破 M5 Ultra 的单 token 带宽物理上限"
 date: 2026-12-12 09:00:00 +0800
 author: Haiyan Qin
-tags: [ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Speculative Decoding, Inkling-2]
+tags: [EngineTailor, ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Speculative Decoding, Inkling-2]
+experiment: inkling
 reading_time: 13
 excerpt: "把一个 26.4B 的循环 MoE 压进 19.6 GB，跑到 195.8 tok/s 的逐比特无损 BF16 解码（4/4 比特一致），比 M=1 单 token 的 169.1 tok/s 带宽物理墙还高 15.8%。三场实测破案：把 8 行验证摊薄进一次权重读取的 slot_m4 去重、把 Qwen4 的 Q6 词表筛选器搬过来先变慢再靠外提 xstats 挽回，以及多轮缓存第 101 个字符处的 ShortConv 分叉和 320K 显存悬崖。"
 cover_image: /assets/blog-inkling2-m5ultra-cover.svg

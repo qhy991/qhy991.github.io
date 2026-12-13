@@ -3,7 +3,8 @@ layout: post
 title: "Qwen4 at 214.4 tokens/s on one Mac"
 date: 2026-12-13 10:00:00 +0800
 author: Haiyan Qin
-tags: [Qwen4, ApxInf, MLX, Apple Silicon]
+tags: [EngineTailor, Qwen4, ApxInf, MLX, Apple Silicon]
+experiment: qwen
 reading_time: 10
 excerpt: "How much can it write in one second? How long does a 16K document take? Try three ApxInf configurations on an M5 Ultra, then run Qwen4-35B-A3B locally. The headline speed uses the optional 4-bit preset and a 1K prompt."
 cover_image: /assets/blog-qwen4-apxinf-deploy.svg

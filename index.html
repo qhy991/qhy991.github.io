@@ -1,3 +1,6 @@
+---
+layout: null
+---
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -245,19 +248,19 @@
                 </div>
 
                 <div class="updates-list">
+                    {% assign editions = site.posts | where: 'lang', site.lang | where_exp: 'post', 'post.translation' %}
+                    {% for post in editions limit: 3 %}
                     <article class="update-item" data-reveal>
-                        <time datetime="2026-12-12">2026.12</time>
-                        <div><span class="update-tag">NOTE</span><h3>Inkling-2-Mini：在 19.6 GB 里越过 M5 Ultra 的单 token 带宽物理墙，195.8 tok/s 逐比特无损。</h3><p class="update-langs"><a href="/2026/12/12/inkling2-26b-breaking-dram-roofline/" aria-label="阅读中文版">中文</a><a href="/2026/12/12/inkling2-26b-breaking-dram-roofline-en/" aria-label="Read in English">EN</a></p></div>
-                        <a href="/2026/12/12/inkling2-26b-breaking-dram-roofline/" aria-label="Read the Inkling-2-Mini on Apple M5 Ultra note">↗</a>
+                        <time datetime="{{ post.date | date: '%Y-%m-%d' }}">{{ post.date | date: '%Y.%m' }}</time>
+                        <div><span class="update-tag">NOTE</span><h3><a href="{{ post.url | relative_url }}" hreflang="en">{{ post.title | escape }}</a></h3>
+                            <p class="update-langs"><a href="{{ post.url | relative_url }}" hreflang="en" aria-label="Read in English">EN</a><a href="{{ post.translation | relative_url }}" hreflang="zh" lang="zh" aria-label="阅读中文版">中文</a></p>
+                        </div>
+                        <a href="{{ post.url | relative_url }}" aria-label="Read {{ post.title | escape }}">↗</a>
                     </article>
-                    <article class="update-item" data-reveal>
-                        <time datetime="2026-12-12">2026.12</time>
-                        <div><span class="update-tag">NOTE</span><h3>把 35B 混合 MoE 压到 214 tok/s：Apple M5 Ultra 上的四场系统破案（含交互 Demo）。</h3><p class="update-langs"><a href="/2026/12/12/qwen4-35b-apple-m5-ultra/" aria-label="阅读中文版">中文</a><a href="/2026/12/12/qwen4-35b-apple-m5-ultra-en/" aria-label="Read in English">EN</a></p></div>
-                        <a href="/2026/12/12/qwen4-35b-apple-m5-ultra/" aria-label="Read the Qwen4-35B on Apple M5 Ultra note">↗</a>
-                    </article>
+                    {% endfor %}
                     <article class="update-item" data-reveal>
                         <time datetime="2026-11-15">2026.11</time>
-                        <div><span class="update-tag">NOTE</span><h3>同一局马里奥，两个引擎：M1 Pro 上 152.4 s vs 76.5 s。</h3></div>
+                        <div><span class="update-tag">NOTE</span><h3>One Mario run, two engines: 152.4 vs. 76.5 seconds on M1 Pro (in Chinese).</h3></div>
                         <a href="/2026/11/15/mario-clef-on-apple-silicon/" aria-label="Read the Mario × Clef on Apple Silicon note">↗</a>
                     </article>
                     <article class="update-item" data-reveal>

@@ -3,7 +3,8 @@ layout: post
 title: "Squeezing a 35B Hybrid MoE to 214 tok/s: Four System Investigations on One Mac"
 date: 2026-12-12 08:00:00 +0800
 author: Haiyan Qin
-tags: [ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Qwen4]
+tags: [EngineTailor, ApxInf, Metal 4, MLX, Apple Silicon, Roofline, MoE, Qwen4]
+experiment: qwen
 reading_time: 14
 excerpt: "On an Apple M5 Ultra, Qwen4-35B-A3B-FP8 goes from 56 tok/s to 127.5 tok/s (384/384 bit-identical) and 214.4 tok/s in 4-bit. Four real investigations: a phantom CPU bottleneck, an invisible second sync, a Cauchy-Schwarz lossless vocabulary screen, and the 2.56 ms launch wall that pins three independent configurations to one straight line."
 cover_image: /assets/blog-qwen4-m5ultra-cover.svg
