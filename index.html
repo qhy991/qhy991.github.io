@@ -248,6 +248,13 @@ layout: null
                 </div>
 
                 <div class="updates-list">
+                    <article class="update-item" data-reveal>
+                        <time datetime="2026-12-23">2026.12</time>
+                        <div><span class="update-tag">TECHNICAL REPORT</span><h3><a href="/research/verinf/">VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels (400 Lean 4.19 Theorems)</a></h3>
+                            <p class="update-langs"><a href="/research/verinf/?lang=en" hreflang="en" aria-label="Read in English">EN</a><a href="/research/verinf/?lang=zh" hreflang="zh" lang="zh" aria-label="阅读中文版">中文</a><a href="https://github.com/qhy991/verinf-proofs" target="_blank" rel="noreferrer">Lean Proofs ↗</a></p>
+                        </div>
+                        <a href="/research/verinf/" aria-label="Read the VerInf interactive technical report">↗</a>
+                    </article>
                     {% assign editions = site.posts | where: 'lang', site.lang | where_exp: 'post', 'post.translation' %}
                     {% for post in editions limit: 3 %}
                     <article class="update-item" data-reveal>
