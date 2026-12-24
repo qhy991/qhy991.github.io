@@ -791,6 +791,18 @@
     filter: saturate(0.85) contrast(1.04);
 }
 
+.featured-image.is-report {
+    display: flex;
+    align-items: center;
+    background: #fafaf8;
+}
+
+.featured-image.is-report img {
+    height: auto;
+    background: #fafaf8;
+    filter: none;
+}
+
 .featured-copy {
     display: flex;
     flex-direction: column;
@@ -825,6 +837,11 @@
     align-items: center;
     gap: 18px;
     flex-wrap: wrap;
+}
+
+.featured-actions .text-link {
+    min-height: 44px;
+    padding: 10px 0;
 }
 
 .featured-post + .featured-post {
