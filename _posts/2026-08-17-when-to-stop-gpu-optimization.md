@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [GPU Optimization, Experiment Design, Correctness, Amdahl, Benchmark, Agentic Workflow]
 reading_time: 28
-cover_image: /assets/blog-stop-optimization.png
+cover_image: /assets/blog-stop-optimization.webp
 excerpt: "真正高效的 GPU 优化不是把所有想法都跑完，而是在 applicability、ABI、correctness、noise、operator、E2E 和 formal holdout 七道门上及时停止。本文用 SGLang-DGMK、agentic-megakernel、SubCUDA 与 OMoE 的正负案例构造一套可执行决策状态机。"
 ---
 

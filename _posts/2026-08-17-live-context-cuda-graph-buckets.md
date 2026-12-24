@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Attention, CUDA Graph, KV Cache, Context Bucket, Serving, Qwen3, B200]
 reading_time: 28
-cover_image: /assets/blog-live-context-buckets.png
+cover_image: /assets/blog-live-context-buckets.webp
 excerpt: "Decode Graph 为 max_len=2048 捕获时，真实 live context 只有约 190，causal mask 能把无效位置的数学贡献变成零，却不能取消 KV load、score 和 softmax work。256/512/1024/full Graph portfolio 通过严格 bucket_len > max_position 的 selector 裁掉物理尾部，并把 focused −20.1% 传到 C16 Serving +13.83%。"
 ---
 

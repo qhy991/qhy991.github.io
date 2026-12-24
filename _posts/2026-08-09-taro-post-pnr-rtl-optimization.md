@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [TARO, RTL Optimization, Post-PnR, PPA, OpenROAD, LLM Agent]
 reading_time: 8
-cover_image: /assets/project-circuit.png
+cover_image: /assets/blog-taro-cover.webp
 excerpt: "TARO 将昂贵的布局布线结果组织成局部与全局 PPA 梯度，用轨迹感知反馈、软锚定和结构记忆指导 LLM 持续优化 RTL。"
 ---
 
 # TARO：用 Post-PnR 趋势反馈驱动 RTL 优化
+
+![TARO turns post-PnR measurements into local and global PPA feedback.](/assets/blog-taro-feedback.svg)
 
 LLM 已经可以根据编译、仿真和综合报告修改 RTL，但当目标从“功能正确”转向功耗、性能和面积时，反馈本身就变成了核心问题。
 

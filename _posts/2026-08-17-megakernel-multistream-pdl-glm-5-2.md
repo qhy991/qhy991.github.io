@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Megakernel, CUDA, Multistream, PDL, GPU Kernel, GLM-5.2, Inference]
 reading_time: 32
-cover_image: /assets/blog-megakernel-multistream-pdl.png
+cover_image: /assets/blog-megakernel-multistream-pdl.webp
 excerpt: "以 GLM-5.2-FP8 decode 的 attention-pre 子图为例，拆解 Megakernel、Multistream 与 PDL 分别解决什么问题，以及为什么关键路径上的 CUDA Graph + Multistream + PDL 最终达到 36.992 μs。"
 ---
 

@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [TMA, cp.async, Shared Memory, Occupancy, GDN, CUDA, B200, Memory Pipeline]
 reading_time: 30
-cover_image: /assets/blog-tma-cpasync-one-shot.png
+cover_image: /assets/blog-tma-cpasync-one-shot.webp
 excerpt: "同一块 32 KiB recurrent state，用 cp.async 搬进 shared memory 慢 44.5%，换成一次 2D TMA 后回收了约 2.07 μs，却仍比 GMEM→register 直接 load 慢 22.2%。本文从 reuse、额外数据跳、mbarrier、live range 与 CTA residency 解释为什么搬运原语的先进程度不等于端到端路径更短。"
 ---
 

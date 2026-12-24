@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [QKV, Tensor Layout, Stride, Contiguous, GEMM, Prefill, Qwen3, B200]
 reading_time: 28
-cover_image: /assets/blog-qkv-consumer-contract.png
+cover_image: /assets/blog-qkv-consumer-contract.webp
 excerpt: "同一个 Qwen3-4B batched-prefill shape，07-17 split Q/K/V 因消除 FlashInfer RMSNorm 的隐式 contiguous copy 而快 5.4%；07-20 换成 stride-generic SGL consumer 后，merged QKV 又因少两次 GEMM launch 而快 1.41%–3.64%。本文解释为什么 view 本身免费，layout 成本却由下游 consumer 决定。"
 ---
 

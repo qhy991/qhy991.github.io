@@ -21,9 +21,9 @@ layout: null
     <meta name="twitter:image" content="https://qhy991.github.io/assets/og.png">
     <title>Haiyan Qin — AI Infra Researcher</title>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+    <link rel="preload" href="assets/fonts/instrument-sans-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="assets/css/fonts.css">
     <link rel="stylesheet" href="assets/css/home.css">
 
     <script type="application/ld+json">
@@ -93,7 +93,7 @@ layout: null
 
             <div class="hero-visual" data-reveal data-delay="1">
                 <div class="portrait-wrap">
-                    <img src="assets/avatar.png" alt="Pixel-art portrait of Haiyan Qin in an AI infrastructure lab" width="512" height="512">
+                    <img src="assets/avatar.webp" alt="Pixel-art portrait of Haiyan Qin in an AI infrastructure lab" width="512" height="512" fetchpriority="high" decoding="async">
                     <div class="portrait-label">
                         <span>Current focus</span>
                         <strong>LLM × Systems × Hardware</strong>
@@ -151,7 +151,7 @@ layout: null
             </div>
 
             <div class="research-grid">
-                <article class="research-card card-lime" data-reveal>
+                <a class="research-card card-lime" href="publications.html" data-reveal>
                     <span class="card-number">01</span>
                     <div class="mini-grid mini-grid-a" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
                     <div>
@@ -159,9 +159,9 @@ layout: null
                         <h3>Hardware agents</h3>
                         <p>LLM-driven RTL generation, multimodal circuit understanding, and multi-agent design workflows.</p>
                     </div>
-                </article>
+                </a>
 
-                <article class="research-card card-blue" data-reveal data-delay="1">
+                <a class="research-card card-blue" href="blog.html" data-reveal data-delay="1">
                     <span class="card-number">02</span>
                     <div class="kernel-viz" aria-hidden="true">
                         <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
@@ -171,9 +171,9 @@ layout: null
                         <h3>GPU kernels</h3>
                         <p>Efficient CUDA kernels and agentic optimization workflows for real-world AI operators.</p>
                     </div>
-                </article>
+                </a>
 
-                <article class="research-card card-coral" data-reveal data-delay="2">
+                <a class="research-card card-coral" href="publications.html" data-reveal data-delay="2">
                     <span class="card-number">03</span>
                     <div class="chip-viz" aria-hidden="true"><span>CIM</span></div>
                     <div>
@@ -181,7 +181,7 @@ layout: null
                         <h3>Efficient silicon</h3>
                         <p>Computing-in-memory, FPGA deployment, and circuit optimization for efficient edge intelligence.</p>
                     </div>
-                </article>
+                </a>
             </div>
         </section>
 
@@ -267,32 +267,32 @@ layout: null
                     {% endfor %}
                     <article class="update-item" data-reveal>
                         <time datetime="2026-11-15">2026.11</time>
-                        <div><span class="update-tag">NOTE</span><h3>One Mario run, two engines: 152.4 vs. 76.5 seconds on M1 Pro (in Chinese).</h3></div>
+                        <div><span class="update-tag">NOTE · 中文</span><h3><a href="/2026/11/15/mario-clef-on-apple-silicon/">One Mario run, two engines: 152.4 vs. 76.5 seconds on M1 Pro</a></h3></div>
                         <a href="/2026/11/15/mario-clef-on-apple-silicon/" aria-label="Read the Mario × Clef on Apple Silicon note">↗</a>
                     </article>
                     <article class="update-item" data-reveal>
                         <time datetime="2026-10-28">2026.10</time>
-                        <div><span class="update-tag">RESEARCH NOTE</span><h3>EngineTailor: when should an agent-written optimization be accepted?</h3></div>
+                        <div><span class="update-tag">RESEARCH NOTE</span><h3><a href="/research/enginetailor/">EngineTailor: when should an agent-written optimization be accepted?</a></h3></div>
                         <a href="/research/enginetailor/" aria-label="Read the EngineTailor visual research note">↗</a>
                     </article>
                     <article class="update-item" data-reveal>
                         <time datetime="2026-08-09">2026.08</time>
-                        <div><span class="update-tag">SPOTLIGHT</span><h3>Eight research stories are now live in Notes.</h3></div>
+                        <div><span class="update-tag">SPOTLIGHT</span><h3><a href="blog.html">Eight research stories are now live in Notes.</a></h3></div>
                         <a href="blog.html" aria-label="Read all research spotlights">↗</a>
                     </article>
                     <article class="update-item" data-reveal>
                         <time datetime="2026-07">2026.07</time>
-                        <div><span class="update-tag">PAPER</span><h3>CircuitWeave: from multimodal evidence to executable RTL.</h3></div>
+                        <div><span class="update-tag">PAPER</span><h3><a href="/2026/08/09/circuitweave-multimodal-rtl-generation/">CircuitWeave: from multimodal evidence to executable RTL.</a></h3></div>
                         <a href="/2026/08/09/circuitweave-multimodal-rtl-generation/" aria-label="Read the CircuitWeave spotlight">↗</a>
                     </article>
                     <article class="update-item" data-reveal>
                         <time datetime="2026-08-09">2026.08</time>
-                        <div><span class="update-tag">SYSTEMS</span><h3>AKW, KerSor, EngineTailor, and KernelEval research previews.</h3></div>
+                        <div><span class="update-tag">SYSTEMS</span><h3><a href="/2026/08/09/akw-executable-kernel-workflows/">AKW, KerSor, EngineTailor, and KernelEval research previews.</a></h3></div>
                         <a href="/2026/08/09/akw-executable-kernel-workflows/" aria-label="Read the AKW spotlight">↗</a>
                     </article>
                     <article class="update-item" data-reveal>
                         <time datetime="2026-01">2026.01</time>
-                        <div><span class="update-tag">NOTE</span><h3>A deep dive into quantized GEMM and llama.cpp MMQ.</h3></div>
+                        <div><span class="update-tag">NOTE</span><h3><a href="/2026/01/28/quantized-gemm-deep-dive/">A deep dive into quantized GEMM and llama.cpp MMQ.</a></h3></div>
                         <a href="/2026/01/28/quantized-gemm-deep-dive/" aria-label="Read quantized GEMM note">↗</a>
                     </article>
                 </div>

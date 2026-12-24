@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Long Context, Amdahl, DeepEP, FlashMLA, SGLang, Workload, B300]
 reading_time: 27
-cover_image: /assets/blog-64k-bottleneck-migration.png
+cover_image: /assets/blog-64k-bottleneck-migration.webp
 excerpt: "同一个 fused/index projection 在 2K prefill TTFT 上曾快 7–9%，到 64K 却打平或回退。本文区分冷 prefill、cached incremental prefill 与 long decode，并从 DSA/index-score 占比、DeepEP/NCCL、production ABI、path hit 和 CUDA Graph 解释瓶颈如何随 context 迁移。"
 ---
 

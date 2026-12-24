@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [GPU Runtime, Release Acquire, Persistent Kernel, Split-KV, Forward Progress, CUDA Graph]
 reading_time: 31
-cover_image: /assets/blog-gpu-ready-queue.png
+cover_image: /assets/blog-gpu-ready-queue.webp
 excerpt: "把调度器搬到 GPU，不只是实现一个原子队列。本文从 Hazy release/acquire 修复、长上下文 Split-KV/dynamic tail 与 SubCUDA 的 poll/PDL/third-stream 负结果出发，解释 memory visibility、epoch、slot retirement、resource reservation 和 forward progress 为什么必须一起设计。"
 ---
 

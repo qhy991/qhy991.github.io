@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [CircuitMind, Multi-Agent, Circuit Generation, LLM, EDA, Optimization]
 reading_time: 8
-cover_image: /assets/project-multi-agent.png
+cover_image: /assets/blog-circuitmind-cover.webp
 excerpt: "CircuitMind 将语法锁定、约束驱动检索和双奖励优化组合成多智能体系统，面向门级电路生成中的布尔优化障碍。"
 ---
 
 # CircuitMind：当多智能体协作遇见门级电路优化
+
+![CircuitMind separates syntax locking, retrieval, dual-reward search, and expert comparison.](/assets/blog-circuitmind-loop.svg)
 
 大语言模型能够快速写出功能正确的代码，但在门级电路设计中，“能运行”远远不等于“设计得好”。同一个逻辑功能可以由完全不同数量的门、不同延迟和不同结构实现，而通用 LLM 往往缺少人类工程师熟悉的布尔化简与结构搜索过程。
 

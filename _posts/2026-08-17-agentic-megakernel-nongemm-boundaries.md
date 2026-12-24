@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [MegaKernel, OMoE, Kernel Fusion, CUDA Graph, B200, Serving, Evidence]
 reading_time: 25
-cover_image: /assets/blog-agentic-megakernel-boundaries.png
+cover_image: /assets/blog-agentic-megakernel-boundaries.webp
 excerpt: "OMoE LS18R 没有加速主 GEMM，而是让 RoPE 原地写、K/V 一次 scatter、residual add 与 RMSNorm 融合。本文解释这些重复 seam 为什么能影响 HTTP serving，并用 Hazy pipeline、L2 prefetch 与 Paged KV 的负结果说明局部 Graph win 不能越级成产品结论。"
 ---
 

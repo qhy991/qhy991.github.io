@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [CUDA, Registers, Occupancy, ILP, ptxas, FlashInfer, B200]
 reading_time: 28
-cover_image: /assets/blog-register-cliffs.png
+cover_image: /assets/blog-register-cliffs.webp
 excerpt: "同一张 B200 上，RMSNorm 从 40 降到 32 registers 后快 29.77%，single decode 却从 56 增到 80 registers 后快 6.56%。本文从 CTA 资源悬崖、occupancy、ILP、spill、launch_bounds 与 shape-specific dispatch 解释为什么寄存器数量不是单调性能旋钮。"
 ---
 

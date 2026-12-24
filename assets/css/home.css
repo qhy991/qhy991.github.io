@@ -113,11 +113,25 @@ a:focus-visible {
     left: 0;
     z-index: 50;
     border-bottom: 1px solid transparent;
-    transition: background 220ms ease, border-color 220ms ease, transform 220ms ease;
+    transition: border-color 220ms ease;
+}
+
+/* Blur lives on a pseudo-element so the mobile menu can stay position:fixed
+   against the viewport. backdrop-filter on the header itself traps it. */
+.site-header::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: transparent;
+    transition: background 220ms ease;
 }
 
 .site-header.is-scrolled {
     border-color: var(--line);
+}
+
+.site-header.is-scrolled::before {
     background: rgba(243, 241, 233, 0.88);
     backdrop-filter: blur(16px);
 }
@@ -284,8 +298,8 @@ a:focus-visible {
     font-size: clamp(65px, 7vw, 112px);
     font-stretch: condensed;
     font-weight: 600;
-    letter-spacing: -0.075em;
-    line-height: 0.84;
+    letter-spacing: -0.045em;
+    line-height: 0.9;
 }
 
 h1 em,
@@ -403,8 +417,7 @@ h2 em {
     width: 100%;
     aspect-ratio: 1 / 1;
     object-fit: cover;
-    filter: saturate(0.8) contrast(1.02);
-    mix-blend-mode: multiply;
+    image-rendering: pixelated;
 }
 
 .portrait-label {
@@ -579,7 +592,9 @@ h2 em {
     min-height: 500px;
     padding: 26px;
     overflow: hidden;
+    color: inherit;
     border: 1px solid var(--ink);
+    text-decoration: none;
     transition: transform 240ms ease, box-shadow 240ms ease;
 }
 
@@ -895,6 +910,15 @@ h2 em {
     line-height: 1.25;
 }
 
+.update-item h3 a {
+    text-decoration: none;
+}
+
+.update-item h3 a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+}
+
 .update-item > a {
     padding: 3px 5px;
     font-size: 22px;
@@ -1084,10 +1108,17 @@ h2 em {
 
     body.menu-open { overflow: hidden; }
 
-    .site-header.is-scrolled,
-    .site-header:has(.site-nav.is-open) {
+    .site-header.is-scrolled::before,
+    .site-header.is-menu-open::before,
+    .site-header:has(.site-nav.is-open)::before {
         background: rgba(243, 241, 233, 0.96);
         backdrop-filter: blur(16px);
+    }
+
+    .brand,
+    .menu-toggle {
+        position: relative;
+        z-index: 3;
     }
 
     .nav-wrap {
@@ -1123,24 +1154,30 @@ h2 em {
 
     .site-nav {
         position: fixed;
-        inset: 0;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 40;
         display: flex;
         flex-direction: column;
         align-items: flex-start;
         justify-content: center;
         gap: 7px;
+        width: 100vw;
+        height: 100dvh;
         padding: 100px 30px 40px;
         background: var(--paper);
         opacity: 0;
         visibility: hidden;
-        transform: translateY(-12px);
-        transition: opacity 200ms ease, transform 200ms ease, visibility 200ms ease;
+        pointer-events: none;
+        transition: opacity 200ms ease, visibility 200ms ease;
     }
 
     .site-nav.is-open {
         opacity: 1;
         visibility: visible;
-        transform: translateY(0);
+        pointer-events: auto;
     }
 
     .site-nav a {
@@ -1192,14 +1229,19 @@ h2 em {
 
     .telemetry-card {
         right: -16px;
-        bottom: -40px;
+        bottom: -52px;
         left: 16px;
         min-width: 0;
         box-shadow: 6px 6px 0 var(--ink);
     }
 
+    .portrait-label {
+        bottom: auto;
+        top: -1px;
+    }
+
     .hero-foot {
-        margin-top: 90px;
+        margin-top: 108px;
     }
 
     .hero-foot span:last-child { display: none; }

@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [FMHA, GQA, CUDA, CTA, Reduction Tree, CGA, B200, Numerical Correctness]
 reading_time: 29
-cover_image: /assets/blog-fmha-cta-reduction.png
+cover_image: /assets/blog-fmha-cta-reduction.webp
 excerpt: "在 Q16/KV1 的 TP2 decode attention 中，Q8 tile 虽然出现在 provider metadata 里，却违反完整 GQA head-group 合同；把每个 request 的 KV split 从 4 个 CTA 减到 1/2 个，又改变了 softmax partial 的加法树。本文解释为什么 CTA 拓扑同时是性能策略、数值协议和 launch ABI。"
 ---
 

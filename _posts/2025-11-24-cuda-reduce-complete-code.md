@@ -5,11 +5,13 @@ date: 2025-11-24
 author: Haiyan Qin
 tags: [CUDA, Optimization, C++, Source Code]
 reading_time: 10
-cover_image: /assets/blog-cuda-reduce-complete.png
+cover_image: /assets/blog-cuda-reduce-complete.webp
 excerpt: "本文档汇总了 Cooperative Groups Demo、Reduce 5 以及 Reduce 6-8 的完整可编译代码、测试 Harness 及编译命令，方便开发者直接复制运行。"
 ---
 
 # CUDA Reduce 完整代码库
+
+![The code note packages the reduction demos with a compile-and-check harness.](/assets/blog-reduce-code-map.svg)
 
 本文档旨在提供之前系列文章（Reduce 0.2, 0.3, 5）中讨论的核心算法的**完整、可编译、可运行**的代码版本。所有的代码都包含了 `main` 函数和测试逻辑，您可以直接复制保存为 `.cu` 文件并使用 `nvcc` 编译运行。
 

@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [AKW, GPU Kernel, Agentic Workflow, CUDA, Optimization, Reproducibility]
 reading_time: 9
-cover_image: /assets/project-ai.png
+cover_image: /assets/blog-akw-cover.webp
 excerpt: "Agentic Kernel Workflows 将散落在论文、代码、提示词和评测脚本中的专家方法，重建为可追溯、可执行、可审计的优化策略。"
 ---
 
 # AKW：把 GPU Kernel 优化方法变成可执行策略
+
+![AKW separates the reusable workflow spec from the execution binding.](/assets/blog-akw-spec.svg)
 
 GPU Kernel 优化论文和开源代码越来越多，但真正复用一个方法仍然困难。论文通常强调核心思想，仓库保存某次实现，提示词记录局部指令，评测脚本又隐含了停止条件和测量规则。最终 kernel 只是一次搜索的结果，并没有保留“这个方法如何做决定”。
 

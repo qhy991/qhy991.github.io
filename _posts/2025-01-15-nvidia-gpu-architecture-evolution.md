@@ -5,11 +5,13 @@ date: 2025-01-15
 author: Haiyan Qin
 tags: [GPU, NVIDIA, Architecture, CUDA, AI]
 reading_time: 10
-cover_image: /assets/blog-nvidia-gpu-evolution.png
+cover_image: /assets/blog-nvidia-gpu-evolution.webp
 excerpt: "A comprehensive overview of NVIDIA GPU architecture evolution, exploring the key innovations from Tesla to the latest Hopper architecture."
 ---
 
 # NVIDIA GPU Architecture Evolution: From Tesla to Hopper
+
+![A short line from Tesla CUDA through Hopper FP8 tensor cores.](/assets/blog-nvidia-timeline.svg)
 
 NVIDIA has been at the forefront of GPU innovation for over two decades. This article explores the evolution of NVIDIA GPU architectures, highlighting the key innovations that have shaped modern computing.
 

@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Batching, Prefill, CUDA Graph, Benchmark, Baseline, Qwen3, B200]
 reading_time: 29
-cover_image: /assets/blog-true-batched-prefill.png
+cover_image: /assets/blog-true-batched-prefill.webp
 excerpt: "Qwen3-4B 的旧 B16×T128 路径用 Python loop 串行跑 16 次单请求 forward，并重复 mirror/copy 72 层 KV，耗时 409 ms；改成 N=B×T 的 true batched DAG、whole-prefill CUDA Graph 与 fused SwiGLU 后降到 15.5 ms。但公平 SGLang one_batch 是 15.03 ms，因此这不是 26× 算法领先，而是先修复错误执行结构。"
 ---
 

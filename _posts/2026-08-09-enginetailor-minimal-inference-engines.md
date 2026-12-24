@@ -6,11 +6,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [EngineTailor, LLM Inference, Edge AI, Agent Optimization, vLLM, SGLang]
 reading_time: 9
-cover_image: /assets/project-chat-cpu.png
+cover_image: /assets/blog-enginetailor-cover.webp
 excerpt: "EngineTailor 为每个模型、设备和工作负载提供最小但完整的引擎，让 coding agent 能理解完整执行路径，并用独立验证控制每次演进。"
 ---
 
 # EngineTailor：为 Agent 构造最小但完整的推理引擎
+
+![EngineTailor keeps a minimal complete engine and accepts changes only after independent checks.](/assets/blog-enginetailor-accept.svg)
 
 > 2026-10-28：新增[EngineTailor 图文解读](/research/enginetailor/)，采用独立的蓝色阅读版式，并按具体模型、设备与负载展示论文稿件中的代表性结果。本文保留早期技术笔记的内容与实验条件；两文中的不同实验板不应合并比较。
 

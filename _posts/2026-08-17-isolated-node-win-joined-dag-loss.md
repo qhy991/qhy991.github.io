@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Critical Path, CUDA Graph, Kernel Fusion, PDL, Multi-Stream, Profiler, B200]
 reading_time: 30
-cover_image: /assets/blog-isolated-win-joined-loss.png
+cover_image: /assets/blog-isolated-win-joined-loss.webp
 excerpt: "R99 用一个 32×96 CUDA launch 替换 cuBLASLt split-K + reduction，isolated NCU 快 46.74%，两次 joined no-profiler 却都回退；R92 融合 finalize、RMSNorm 与 FP8 quant，局部省 1.327 μs，TP2 仍 0/2。本文解释 local saving、branch slack、join exposure 与调度自由度之间的关系。"
 ---
 

@@ -4,6 +4,7 @@ title: "同一局马里奥，两个引擎：把 9B 决策模型跑在本机"
 date: 2026-11-15 09:00:00 +0800
 author: Haiyan Qin
 tags: [ApxInf, MLX, Metal, Apple Silicon, Clef, Decision Model]
+cover_image: /assets/blog-mario-clef-cover.svg
 reading_time: 11
 excerpt: "左边 MLX 官方实现，右边 ApxInf：同一模型、同一策略、同一动作序列，画面快慢只来自模型思考时间。M1 Pro 上 152.4 s vs 76.5 s；顺便把整条链路做成一条命令。"
 lang: zh
@@ -14,7 +15,7 @@ lang: zh
 视频左边是 MLX 官方实现（`clef_mlx.py`），右边是 ApxInf 的原生 Metal 决策服务。两边模型、策略、动作序列完全相同，画面快慢只来自模型思考时间。到达旗杆：**152.4 s vs 76.5 s**。
 
 <figure class="video-figure">
-  <video autoplay muted loop playsinline preload="metadata" poster="/assets/mario-clef/m1pro-race-poster.png" aria-label="M1 Pro 上 MLX 官方实现与 ApxInf 同轨迹对局，ApxInf 明显更快">
+  <video autoplay muted loop playsinline preload="metadata" poster="/assets/mario-clef/m1pro-race-poster.webp" aria-label="M1 Pro 上 MLX 官方实现与 ApxInf 同轨迹对局，ApxInf 明显更快">
     <source src="/assets/mario-clef/m1pro-race.mp4" type="video/mp4">
   </video>
   <figcaption>M1 Pro，World 1-1，v035 配方（39 个决策）。为了看得清，成片按真实时间 4 倍速播放；两边共享的那段游戏画面约 21 s，完全相同。</figcaption>
@@ -44,7 +45,7 @@ lang: zh
 每步只喂三块裁剪图：敌人（64×80）、障碍（64×48）、坑（96×64），最近邻放大到 320×400 / 384×288 / 480×320。默认 `separate` 协议一图一题一请求。
 
 <figure>
-  <img src="/assets/mario-clef/what-it-sees.png" alt="一帧决策对应的三张裁剪图与三个 yes-no 概率" width="1280" height="720">
+  <img src="/assets/mario-clef/what-it-sees.webp" alt="一帧决策对应的三张裁剪图与三个 yes-no 概率" width="1280" height="720">
   <figcaption>一帧决策 = 三张裁剪 + 三个概率。位置、是否落地、截图、阈值和按键全部由 Python 负责；模型不读 RAM、不规划路线。</figcaption>
 </figure>
 

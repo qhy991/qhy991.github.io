@@ -5,11 +5,13 @@ date: 2026-01-28
 author: Haiyan Qin
 tags: [CUDA, GPU, Quantization, LLM, llama.cpp, GEMM, Optimization]
 reading_time: 25
-cover_image: /assets/blog-nvidia-gpu-evolution.png
+cover_image: /assets/blog-quant-gemm-cover.webp
 excerpt: "本文详细介绍LLM推理中量化矩阵乘法(Quantized GEMM)的实现原理，从最基础的Naive实现逐步分析到llama.cpp高度优化的MMQ kernel，帮助读者深入理解量化计算的数学原理和GPU优化技术。"
 ---
 
 # 量化GEMM深度解析：从Naive实现到llama.cpp MMQ优化
+
+![Quantized GEMM keeps weights packed and applies activation scales inside the MMQ tile.](/assets/blog-quant-gemm-path.svg)
 
 > 本文详细介绍LLM推理中量化矩阵乘法(Quantized GEMM)的实现原理，从最基础的Naive实现逐步分析到llama.cpp高度优化的MMQ kernel，帮助读者深入理解量化计算的数学原理和GPU优化技术。
 

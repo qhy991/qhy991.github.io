@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Memory Bandwidth, FP8, Vector IO, MLP, ILP, Nsight Compute, PTX, B200]
 reading_time: 30
-cover_image: /assets/blog-dram-bytes-down-slower.png
+cover_image: /assets/blog-dram-bytes-down-slower.webp
 excerpt: "Pure-PTX FP8 QKV 把权重 DRAM read 从 12.59 MB 降到 6.32 MB，NCU isolated duration 也更好，matched-event 却慢 5.06%；另一条 activation kernel 的 U16/U32 vector I/O 真正进入 SASS，也因 128→64/32 threads 变慢。本文解释 bytes、transaction width、occupancy、MLP、ILP 和 conversion tax 为什么必须一起进入 break-even 模型。"
 ---
 

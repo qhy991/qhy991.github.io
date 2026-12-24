@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [CUDA Graph, Prefill, Decode, Serving, Dynamic Shape, Qwen3, B200, Inference]
 reading_time: 31
-cover_image: /assets/blog-two-graph-serving.png
+cover_image: /assets/blog-two-graph-serving.webp
 excerpt: "Qwen3-4B 的固定 C16 场景中，Graph A 捕获 B1/T64 admission-prefill，Graph B 复用 B16/K256 decode；固定地址、device-owned length/slot、append-only padding 与 real-last logits 让动态内容进入静态 DAG。内部 A/B 从 3078.559 提升到 4654.812 tok/s，但仍不能与旧 SGLang denominator 跨 epoch 拼接。"
 ---
 

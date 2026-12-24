@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [FP8, Kernel Fusion, Triton, CUDA, RMSNorm, SwiGLU, Numerical Correctness]
 reading_time: 30
-cover_image: /assets/blog-fp8-fusion-byte-exact.png
+cover_image: /assets/blog-fp8-fusion-byte-exact.webp
 excerpt: "Qwen3.5 的 activation quant、fused add-RMSNorm 和 shared SwiGLU+quant 展示了三种不同的 fusion 穿透率。本文解释为什么 reciprocal 末位、BF16 舍入点、reduction tree、scale layout 和下游 GEMM 都属于模型接口，以及为什么局部快 33% 仍可能因调用频次太低而不值得跑 E2E。"
 ---
 

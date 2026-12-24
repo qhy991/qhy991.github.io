@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [ReasoningV, Verilog, LLM, Reasoning, Dataset, Hardware Design]
 reading_time: 8
-cover_image: /assets/project-ai.png
+cover_image: /assets/blog-reasoningv-cover.webp
 excerpt: "ReasoningV 通过高质量数据、两阶段训练与自适应推理，在提高 Verilog 生成能力的同时减少不必要的推理 token。"
 ---
 
 # ReasoningV：让 Verilog 生成学会按问题难度思考
+
+![ReasoningV filters verified data, trains in two stages, then adapts reasoning depth.](/assets/blog-reasoningv-budget.svg)
 
 Verilog 生成需要同时理解并行语义、时钟、复位、状态机和模块接口。对于简单组合逻辑，长篇推理可能只是浪费；对于多模块和复杂时序问题，直接生成又容易漏掉关键约束。
 

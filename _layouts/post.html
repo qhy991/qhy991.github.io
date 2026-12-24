@@ -19,9 +19,9 @@
     {% if page.cover_image %}<meta property="og:image" content="{{ page.cover_image | absolute_url }}">{% else %}<meta property="og:image" content="{{ '/assets/og.png' | absolute_url }}">{% endif %}
     <meta name="twitter:card" content="summary_large_image">
     <title>{{ page.title }} — Haiyan Qin</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wdth,wght@75..100,400..700&amp;family=Space+Mono:wght@400;700&amp;display=swap" rel="stylesheet">
+    <link rel="icon" href="{{ '/assets/favicon.svg' | relative_url }}" type="image/svg+xml">
+    <link rel="preload" href="{{ '/assets/fonts/instrument-sans-latin-wdth-normal.woff2' | relative_url }}" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="{{ '/assets/css/fonts.css' | relative_url }}">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
     <link rel="stylesheet" href="{{ '/assets/css/home.css' | relative_url }}">
     <link rel="stylesheet" href="{{ '/assets/css/page.css' | relative_url }}">
@@ -58,7 +58,7 @@
                 <div class="post-meta"><time datetime="{{ page.date | date_to_xmlschema }}">{{ page.date | date: "%B %d, %Y" }}</time>{% if page.author %}<span>{{ page.author }}</span>{% endif %}{% if page.reading_time %}<span>{{ page.reading_time }} min read</span>{% endif %}{% if page.translation %}<span><a class="text-link" href="{{ page.translation | relative_url }}">{% if page.lang == 'en' %}阅读中文版{% else %}Read in English{% endif %} <span aria-hidden="true">↗</span></a></span>{% endif %}</div>
                 {% if page.tags %}<div class="tag-list">{% for tag in page.tags %}<span class="tag">{{ tag }}</span>{% endfor %}</div>{% endif %}
             </div>
-            {% if page.qwen4_demo %}{% include qwen4-replay.html %}{% elsif page.cover_image %}<img class="post-cover" src="{{ page.cover_image | relative_url }}" alt="Cover image for {{ page.title | escape }}">{% endif %}
+            {% if page.qwen4_demo %}{% include qwen4-replay.html %}{% elsif page.cover_image %}<img class="post-cover" src="{{ page.cover_image | relative_url }}" alt="Cover image for {{ page.title | escape }}" decoding="async">{% endif %}
         </header>
 
         <article class="post-shell article-content">

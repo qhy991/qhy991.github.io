@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [CUDA, Async Pipeline, Named Barrier, TMA, PTX, FlashInfer, MegaKernel]
 reading_time: 28
-cover_image: /assets/blog-async-sign-reversal.png
+cover_image: /assets/blog-async-sign-reversal.webp
 excerpt: "同一类异步技巧在不同 kernel 中为什么会变号？本文比较 16-warp single decode、4-warp paged batch decode 和 Hazy resident full-model Graph，解释 ownership、occupancy、dependency window 与 live state 如何决定 named barrier、phase fusion、pending store 和 L2 prefetch 的真实价值。"
 ---
 

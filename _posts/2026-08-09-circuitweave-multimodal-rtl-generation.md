@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [CircuitWeave, RTL, Multimodal, LLM, Verilog, Hardware Design]
 reading_time: 8
-cover_image: /assets/project-circuit.png
+cover_image: /assets/blog-circuitweave-cover.webp
 excerpt: "CircuitWeave 通过拓扑契约、行为契约与统一电路契约，让文本和原理图不再只是简单拼接，而是共同约束可执行 RTL 的生成。"
 ---
 
 # CircuitWeave：让多模态 RTL 生成真正理解拓扑与行为
+
+![CircuitWeave builds topology, behavior, and circuit contracts before generating RTL.](/assets/blog-circuitweave-contract.svg)
 
 当我们让大语言模型根据自然语言生成 RTL 时，模型往往能写出“看起来合理”的 Verilog，却容易遗漏端口连接、寄存器边界、状态更新关系等真正决定电路能否执行的结构信息。加入原理图似乎可以补足这些信息，但如果只是把图片和文本一起交给模型，两个模态之间的冲突与缺失仍然没有被显式处理。
 

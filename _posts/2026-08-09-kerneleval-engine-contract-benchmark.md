@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [KernelEval, GPU Kernel, Benchmark, Quantized LLM, CUDA, HIP, Metal]
 reading_time: 9
-cover_image: /assets/project-book-cuda.png
+cover_image: /assets/blog-kerneleval-cover.webp
 excerpt: "KernelEval 不只检查编译、数值正确和相对框架算子的速度，而是评估生成 Kernel 是否保持真实量化引擎 contract 并击败同硬件 incumbent。"
 ---
 
 # KernelEval：生成的 Kernel 能否真正替换推理引擎算子？
+
+![KernelEval admits a kernel only after compile, correctness, timing, and incumbent checks.](/assets/blog-kerneleval-gates.svg)
 
 自动生成 GPU Kernel 的系统通常回答三个问题：代码能否编译、结果是否正确、是否比某个框架算子快。但在量化 LLM 推理引擎中，这三个条件仍不足以证明一个 kernel 可以部署。
 

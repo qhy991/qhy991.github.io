@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [CUDA, Path Hit, CUDA Graph, Benchmark, Dispatch, Fallback, Qwen3, B200]
 reading_time: 27
-cover_image: /assets/blog-path-hit-guardrail.png
+cover_image: /assets/blog-path-hit-guardrail.webp
 excerpt: "五个 Qwen native bundle 揭示了性能评测最隐蔽的错误：候选库已经编译、模型也能跑、计时甚至更快，但 timed Graph 可能一次都没有调用它。本文从 selector、fallback、phase、Graph capture、same-path baseline 与 negative control 构造一套先证明路径、再解释时间的方法。"
 ---
 

@@ -7,7 +7,7 @@ lang: zh-CN
 series: gpu-systems
 tags: [Megakernel, Persistent Kernel, B200, CUDA, TMA, TMEM, Evidence]
 reading_time: 12
-cover_image: /assets/blog-megakernel-course.png
+cover_image: /assets/blog-megakernel-course.webp
 excerpt: "一套不要求 GPU 基础的 54 课中文课程：每课先用日常问题和生活类比建立直觉，再进入 Llama、Persistent Kernel、资源与可证伪实验。"
 ---
 
@@ -23,7 +23,7 @@ excerpt: "一套不要求 GPU 基础的 54 课中文课程：每课先用日常�
 2. 一个资源 token 被释放，是否等于硬件驻留资源真的归还？
 3. 一组性能数字究竟证明了什么，又不能证明什么？
 
-![GPU Megakernel 实战课封面](/assets/blog-megakernel-course.png)
+![GPU Megakernel 实战课封面](/assets/blog-megakernel-course.webp)
 
 ## 现在从第 1 课开始
 

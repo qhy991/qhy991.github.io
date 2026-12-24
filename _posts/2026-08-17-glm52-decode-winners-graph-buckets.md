@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [GLM-5.2, Decode, CUDA Graph, FlashMLA, DeepGEMM, MoE, B300]
 reading_time: 28
-cover_image: /assets/blog-glm52-decode-winners.png
+cover_image: /assets/blog-glm52-decode-winners.webp
 excerpt: "在 8×B300 的 GLM-5.2 decode 中，FlashMLA、fixed-NK projection 和 MoE M-tile alignment 组合把 BS128 的 median ITL 从 33.116 ms 降到 31.243 ms。本文解释为什么 winner 必须绑定 phase、local M、ABI 与 CUDA Graph，以及这组 5.66% 结果还缺少哪些 promotion 证据。"
 ---
 

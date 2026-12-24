@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [MoE, CUDA, CUTLASS, GPU Kernel, Hopper, TMA, Performance]
 reading_time: 35
-cover_image: /assets/blog-moe-expert-specialization.png
+cover_image: /assets/blog-moe-expert-specialization.webp
 excerpt: "从 Per-Expert Kernel 选择、Problem Size Mask 与真实 TMA 数据量出发，解释为什么 MoE 优化最终还需要多 Stream 并发来回收 Persistent Kernel 的尾部资源。"
 ---
 

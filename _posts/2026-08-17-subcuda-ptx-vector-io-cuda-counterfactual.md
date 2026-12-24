@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [PTX, CUDA, SASS, B200, Vector IO, Qwen3.5, GPU Optimization]
 reading_time: 28
-cover_image: /assets/blog-subcuda-ptx-vector-io.png
+cover_image: /assets/blog-subcuda-ptx-vector-io.webp
 excerpt: "SubCUDA 在 Qwen3.5 TP2 GDN 上用 Direct PTX 将大量 16-bit 标量访存改成 64/128-bit vector I/O，算子快 3.60%、模型吞吐提高 0.498704%。随后 CUDA C++ 反事实又恢复了 90.20% 的 graph-wall 节省，说明 PTX 的价值在于可控 lowering 与机制诊断，而不是独占某种硬件能力。"
 ---
 

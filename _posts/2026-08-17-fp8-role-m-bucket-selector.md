@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [FP8, DeepGEMM, Quantization, Selector, Prefill, Qwen3, B200]
 reading_time: 30
-cover_image: /assets/blog-fp8-role-selector.png
+cover_image: /assets/blog-fp8-role-selector.webp
 excerpt: "Qwen3-4B 的 block-scaled DeepGEMM 在 B16×T512 把 FP8 prefill 从 38.939 降到 33.680 ms，但 B1 all-role 只有 124/128；逐 role 回滚后，仅 down projection 同时通过 126/128 与 4K/8K 约 9% 加速。本文解释为什么 precision policy 必须绑定 role、M、consumer 和 scale granularity。"
 ---
 

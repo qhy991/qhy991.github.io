@@ -5,11 +5,13 @@ date: 2026-08-09 00:00:00 +0800
 author: Haiyan Qin
 tags: [KerSor, Kernel Optimization, Workflow Orchestration, Multi-Agent, CUDA, NPU]
 reading_time: 9
-cover_image: /assets/project-grpo.png
+cover_image: /assets/blog-kersor-cover.webp
 excerpt: "KerSor 在独立优化工作流之上增加可审计的控制层，用准入门、类型化交接和 filter-score-dispatch-stop 循环管理有限预算。"
 ---
 
 # KerSor：在多个 Kernel 优化工作流之间做出下一步决策
+
+![KerSor filters, scores, dispatches, and stops across kernel workflows.](/assets/blog-kersor-control.svg)
 
 自动 Kernel 优化系统通常把重点放在一个工作流内部：生成候选、编译、测量、再修改。但当我们拥有多个具有不同搜索结构、语言、后端和性能分析方式的工作流时，外层仍然存在三个关键问题：
 

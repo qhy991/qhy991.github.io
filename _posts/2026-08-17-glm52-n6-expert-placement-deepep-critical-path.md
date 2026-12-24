@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [MoE, DeepEP, B300, SGLang, Distributed Inference, GPU Systems]
 reading_time: 26
-cover_image: /assets/blog-glm52-n6-expert-map.png
+cover_image: /assets/blog-glm52-n6-expert-map.webp
 excerpt: "N6 没有把主 GEMM 变快，而是同时调整 Expert placement、Router 输出的 ID 空间和 DeepEP 的 SM 预算。本文从 logical/physical expert ID、三条执行 DAG 与关键路径出发，解释这种跨边界优化为什么能让 8×B300 的 GLM-5.2 cached-prefill 更快。"
 ---
 

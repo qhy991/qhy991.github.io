@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [Multi-GPU, Symmetric Memory, TP2, CUDA, Communication, Rank Ownership]
 reading_time: 27
-cover_image: /assets/blog-symmetric-rank-ownership.png
+cover_image: /assets/blog-symmetric-rank-ownership.webp
 excerpt: "TP2 symmetric pull 删除了无消费者的第二份 16-byte payload 发布，孤立边界快 7.68%，完整模型却只提高 0.019912%。本文解释通信优化为什么要先分析 owner/consumer，再分析 transport，以及 slow-rank wall、MNNVL reduction tree 与 stream contention 如何决定真实收益。"
 ---
 

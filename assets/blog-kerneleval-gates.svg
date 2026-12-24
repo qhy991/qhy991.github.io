@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="420" viewBox="0 0 1024 420" role="img" aria-labelledby="t d">
+<title id="t">KERNELEVAL GATES</title><desc id="d">A generated kernel must keep the engine contract</desc>
+<rect width="1024" height="420" fill="#0b1220"/>
+<text x="512" y="58" text-anchor="middle" fill="#eef7ff" font-family="Arial,Helvetica,sans-serif" font-size="28" font-weight="700">KERNELEVAL GATES</text>
+<text x="512" y="90" text-anchor="middle" fill="#8fa2bd" font-family="Arial,Helvetica,sans-serif" font-size="16">A generated kernel must keep the engine contract</text>
+<rect x="70.0" y="140" width="207.5" height="170" rx="16" fill="#14263b" stroke="#70e6ff" stroke-width="2"/>
+<text x="173.8" y="205" text-anchor="middle" fill="#a8ff60" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700">COMPILE</text>
+<text x="173.8" y="245" text-anchor="middle" fill="#eef7ff" font-family="Arial,Helvetica,sans-serif" font-size="14">same backend</text>
+<path d="M279.5 225 H293.5" stroke="#b699ff" stroke-width="3"/>
+<rect x="295.5" y="140" width="207.5" height="170" rx="16" fill="#14263b" stroke="#70e6ff" stroke-width="2"/>
+<text x="399.2" y="205" text-anchor="middle" fill="#a8ff60" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700">CORRECT</text>
+<text x="399.2" y="245" text-anchor="middle" fill="#eef7ff" font-family="Arial,Helvetica,sans-serif" font-size="14">engine numerics</text>
+<path d="M505.0 225 H519.0" stroke="#b699ff" stroke-width="3"/>
+<rect x="521.0" y="140" width="207.5" height="170" rx="16" fill="#14263b" stroke="#70e6ff" stroke-width="2"/>
+<text x="624.8" y="205" text-anchor="middle" fill="#a8ff60" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700">TIMING</text>
+<text x="624.8" y="245" text-anchor="middle" fill="#eef7ff" font-family="Arial,Helvetica,sans-serif" font-size="14">same hardware</text>
+<path d="M730.5 225 H744.5" stroke="#b699ff" stroke-width="3"/>
+<rect x="746.5" y="140" width="207.5" height="170" rx="16" fill="#14263b" stroke="#70e6ff" stroke-width="2"/>
+<text x="850.2" y="205" text-anchor="middle" fill="#a8ff60" font-family="Arial,Helvetica,sans-serif" font-size="18" font-weight="700">INCUMBENT</text>
+<text x="850.2" y="245" text-anchor="middle" fill="#eef7ff" font-family="Arial,Helvetica,sans-serif" font-size="14">drop-in replacement</text>
+<text x="512" y="370" text-anchor="middle" fill="#ffb15c" font-family="Arial,Helvetica,sans-serif" font-size="16">103 tasks  ·  quantized GEMM, attention, RMSNorm, TopK</text>
+</svg>

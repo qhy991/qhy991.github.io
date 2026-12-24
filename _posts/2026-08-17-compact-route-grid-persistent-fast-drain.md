@@ -8,7 +8,7 @@ math: true
 series: gpu-systems
 tags: [MoE, Persistent Kernel, Routing, CUDA Graph, Launch Bound, CLC, B200]
 reading_time: 27
-cover_image: /assets/blog-compact-route-fast-drain.png
+cover_image: /assets/blog-compact-route-fast-drain.webp
 excerpt: "B32、topK=8 的 routed MoE 为 256 个 route rows 预留容量，真实 expert-major prefix 却只有 84 或 90 行。把 launch/workspace bound 精确缩小 65%–67%，四个 rank/profile cell 仍全部 0/30。本文解释为什么 nominal capacity、metadata prefix、persistent CTA work 和真正删除的数据边不是一回事。"
 ---
 
