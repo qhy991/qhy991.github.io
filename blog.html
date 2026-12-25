@@ -43,19 +43,6 @@ layout: null
                 <p>Try a kernel name, model, or topic, or clear the search to see every note.</p>
                 <button class="button button-primary" type="button" data-reset-notes>Show all notes</button>
             </div>
-            <article class="featured-post" data-note-card data-reveal>
-                <a class="featured-image is-report" href="/research/verinf/"><img loading="lazy" decoding="async" src="assets/verinf-note-cover.svg" alt="VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels" width="1200" height="675"></a>
-                <div class="featured-copy">
-                    <div><p class="section-index">DEC 23, 2026 · TECHNICAL REPORT · 400 LEAN 4.19 THEOREMS</p>
-                    <h2><a href="/research/verinf/">VerInf: Full-Lifecycle Formal Verification for Heterogeneous AI Kernels</a></h2>
-                    <p>Graduated formal verification from agentic coding to production sign-off across 6 chip families and 7 IRs, covering KDA/DSA/CSA, Ascend NpuPipeMachine, and multi-chip weak memory — with 400 open-source zero-sorry Lean 4.19 theorems.</p></div>
-                    <div class="featured-actions">
-                        <a class="text-link" href="/research/verinf/?lang=en" hreflang="en">Read in English <span aria-hidden="true">↗</span></a>
-                        <a class="text-link" href="/research/verinf/?lang=zh" hreflang="zh" lang="zh">中文版 <span aria-hidden="true">↗</span></a>
-                        <a class="text-link" href="https://github.com/qhy991/verinf-proofs" target="_blank" rel="noreferrer">Lean Proofs <span aria-hidden="true">↗</span></a>
-                    </div>
-                </div>
-            </article>
             {% assign editions = site.posts | where: 'lang', site.lang | where_exp: 'post', 'post.translation' %}
             {% for post in editions %}
             <article class="featured-post" data-note-card data-reveal>

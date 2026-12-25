@@ -14,7 +14,7 @@ This repository is the source for Haiyan Qin's academic homepage. Keep the exist
 - `_posts/`: Jekyll notes. Permalink is `/:year/:month/:day/:title/`
 - `_layouts/post.html`: article layout
 - `assets/css/home.css`, `assets/css/page.css`, `assets/js/home.js`, `assets/js/pages.js`
-- `research/`: standalone research pages such as VerInf and EngineTailor
+- `research/`: standalone research pages such as EngineTailor
 - `cv/`: English and Chinese CV PDFs
 - `dist/`: static build for hosts that do not run Jekyll
 

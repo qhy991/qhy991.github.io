@@ -791,18 +791,6 @@
     filter: saturate(0.85) contrast(1.04);
 }
 
-.featured-image.is-report {
-    display: flex;
-    align-items: center;
-    background: #fafaf8;
-}
-
-.featured-image.is-report img {
-    height: auto;
-    background: #fafaf8;
-    filter: none;
-}
-
 .featured-copy {
     display: flex;
     flex-direction: column;
